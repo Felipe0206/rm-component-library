@@ -2,4 +2,4 @@
  * Public API Surface of ui-lib
  */
 
-export {};
+export * from './lib/button/button.component';

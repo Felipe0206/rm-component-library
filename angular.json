@@ -15,7 +15,19 @@
         "build": {
           "builder": "@angular/build:library",
           "options": {
-            "tsConfig": "projects/ui-lib/tsconfig.lib.json"
+            "tsConfig": "projects/ui-lib/tsconfig.lib.json",
+            "assets": [
+              {
+                "glob": "theme.css",
+                "input": "projects/ui-lib/styles",
+                "output": "styles"
+              },
+              {
+                "glob": "tailwind-preset.cjs",
+                "input": "projects/ui-lib",
+                "output": "."
+              }
+            ]
           },
           "configurations": {
             "production": {},
@@ -52,7 +64,10 @@
                 "input": "projects/demo-app/public"
               }
             ],
-            "styles": ["projects/demo-app/src/styles.css"]
+            "styles": [
+              "projects/ui-lib/styles/theme.css",
+              "projects/demo-app/src/styles.css"
+            ]
           },
           "configurations": {
             "production": {

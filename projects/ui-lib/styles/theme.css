@@ -1,0 +1,24 @@
+/*
+ * ui-lib — design tokens
+ *
+ * Colors are defined as space-separated RGB channels so Tailwind can apply
+ * opacity modifiers (e.g. bg-ui-primary/20). Consumers override any token
+ * by redefining the variable in their own stylesheet.
+ */
+:root {
+  --ui-color-primary: 79 70 229;
+  --ui-color-on-primary: 255 255 255;
+  --ui-color-secondary: 14 165 233;
+  --ui-color-on-secondary: 255 255 255;
+  --ui-color-accent: 245 158 11;
+  --ui-color-danger: 220 38 38;
+  --ui-color-on-danger: 255 255 255;
+
+  --ui-color-background: 248 250 252;
+  --ui-color-surface: 255 255 255;
+  --ui-color-foreground: 15 23 42;
+  --ui-color-muted: 100 116 139;
+  --ui-color-border: 226 232 240;
+
+  --ui-radius: 0.5rem;
+}

@@ -1,3 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Rick & Morty theme: overrides the ui-lib default tokens */
+:root {
+  --ui-color-primary: 151 206 76;
+  --ui-color-on-primary: 11 16 32;
+  --ui-color-secondary: 0 181 204;
+  --ui-color-on-secondary: 11 16 32;
+  --ui-color-accent: 240 225 74;
+  --ui-color-danger: 239 68 68;
+  --ui-color-on-danger: 255 255 255;
+
+  --ui-color-background: 11 16 32;
+  --ui-color-surface: 20 27 48;
+  --ui-color-foreground: 226 232 240;
+  --ui-color-muted: 148 163 184;
+  --ui-color-border: 45 58 87;
+
+  --ui-radius: 0.75rem;
+}
