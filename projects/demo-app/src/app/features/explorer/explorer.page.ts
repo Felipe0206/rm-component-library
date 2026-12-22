@@ -260,8 +260,8 @@ export class ExplorerPage {
   });
 
   protected readonly viewModes: { value: ViewMode; label: string }[] = [
-    { value: 'cards', label: 'Cards' },
     { value: 'table', label: 'Table' },
+    { value: 'cards', label: 'Cards' },
   ];
 
   protected readonly characterColumns = CHARACTER_COLUMNS;
@@ -276,7 +276,7 @@ export class ExplorerPage {
   /** Item waiting for delete confirmation. */
   protected readonly pendingDelete = signal<ResourceItem | null>(null);
 
-  protected readonly viewMode = computed<ViewMode>(() => (this.viewParam() === 'table' ? 'table' : 'cards'));
+  protected readonly viewMode = computed<ViewMode>(() => (this.viewParam() === 'cards' ? 'cards' : 'table'));
 
   protected readonly statusEnabled = computed(() => this.store.resource() === 'character');
 
@@ -531,7 +531,7 @@ export class ExplorerPage {
         gender: next.gender,
         season: next.season,
         page: next.page > 1 ? next.page : null,
-        view: next.view === 'table' ? next.view : null,
+        view: next.view === 'cards' ? next.view : null,
       },
     });
   }
