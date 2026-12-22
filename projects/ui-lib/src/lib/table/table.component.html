@@ -1,4 +1,4 @@
-<div class="overflow-hidden rounded-ui border border-ui-border bg-ui-surface text-ui-foreground">
+<div class="overflow-hidden rounded-ui border-ui border-ui-border bg-ui-surface text-ui-foreground shadow-ui">
   @if (errorMessage(); as error) {
     <!-- Error state -->
     <div class="flex flex-col items-center gap-4 px-6 py-14 text-center" role="alert">
@@ -41,7 +41,7 @@
             @for (column of columns(); track column.key) {
               <th
                 scope="col"
-                [class]="cellPadding() + ' ' + alignClass(column) + ' text-xs font-semibold uppercase tracking-wider text-ui-muted'"
+                [class]="cellPadding() + ' ' + alignClass(column) + ' font-ui-label text-xs font-medium uppercase tracking-wider text-ui-muted'"
                 [style.width]="column.width ?? null"
                 [attr.aria-sort]="ariaSort(column)"
               >
@@ -70,7 +70,7 @@
               </th>
             }
             @if (hasActions()) {
-              <th scope="col" [class]="cellPadding() + ' text-right text-xs font-semibold uppercase tracking-wider text-ui-muted'">
+              <th scope="col" [class]="cellPadding() + ' text-right font-ui-label text-xs font-medium uppercase tracking-wider text-ui-muted'">
                 {{ actionsHeader() }}
               </th>
             }
@@ -84,7 +84,7 @@
                 @for (column of columns(); track column.key; let columnIndex = $index) {
                   <td [class]="cellPadding()">
                     @if (column.type === 'image') {
-                      <div class="h-10 w-10 animate-pulse rounded-full bg-ui-foreground/10"></div>
+                      <div class="h-10 w-10 animate-pulse rounded-ui-pill bg-ui-foreground/10"></div>
                     } @else {
                       <div
                         class="h-4 animate-pulse rounded bg-ui-foreground/10"
@@ -109,13 +109,13 @@
                       @case ('image') {
                         @if (cellValue(row, column) !== '—') {
                           <img
-                            class="inline-block h-10 w-10 rounded-full object-cover ring-2 ring-ui-border"
+                            class="inline-block h-10 w-10 rounded-ui-pill border-ui border-ui-border object-cover"
                             [src]="cellValue(row, column)"
                             [alt]="imageAlt(row, column)"
                             loading="lazy"
                           />
                         } @else {
-                          <span class="inline-block h-10 w-10 rounded-full bg-ui-foreground/10"></span>
+                          <span class="inline-block h-10 w-10 rounded-ui-pill bg-ui-foreground/10"></span>
                         }
                       }
                       @case ('badge') {
@@ -171,13 +171,13 @@
             <dl class="space-y-2 text-sm">
               @for (column of columns(); track column.key) {
                 <div class="flex items-center justify-between gap-4">
-                  <dt class="text-xs font-semibold uppercase tracking-wider text-ui-muted">{{ column.header }}</dt>
+                  <dt class="font-ui-label text-xs font-medium uppercase tracking-wider text-ui-muted">{{ column.header }}</dt>
                   <dd class="min-w-0 truncate text-right">
                     @switch (column.type) {
                       @case ('image') {
                         @if (cellValue(row, column) !== '—') {
                           <img
-                            class="inline-block h-12 w-12 rounded-full object-cover ring-2 ring-ui-border"
+                            class="inline-block h-12 w-12 rounded-ui-pill border-ui border-ui-border object-cover"
                             [src]="cellValue(row, column)"
                             [alt]="imageAlt(row, column)"
                             loading="lazy"
@@ -215,7 +215,7 @@
     </ul>
   }
 
-  <div class="border-t border-ui-border px-4 py-3 empty:hidden">
+  <div class="border-t-ui border-ui-border px-4 py-3 empty:hidden">
     <ng-content select="[uiTableFooter]" />
   </div>
 </div>

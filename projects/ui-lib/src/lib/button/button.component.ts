@@ -8,17 +8,22 @@ import {
 } from '@angular/core';
 
 /** Visual style of the button. */
-export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'ghost-danger';
 
 /** Size of the button. */
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+/** Raised variants share shadow and movement, both driven by theme tokens. */
+const RAISED =
+  'shadow-ui hover:-translate-x-ui-hover hover:-translate-y-ui-hover hover:shadow-ui-hover ' +
+  'active:translate-x-ui-press active:translate-y-ui-press active:shadow-ui-active';
+
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    'bg-ui-primary text-ui-on-primary hover:bg-ui-primary/90 hover:shadow-ui-glow',
-  secondary:
-    'border border-ui-secondary text-ui-secondary bg-transparent hover:bg-ui-secondary/10',
-  danger: 'bg-ui-danger text-ui-on-danger hover:bg-ui-danger/85',
+  primary: `${RAISED} border-transparent bg-ui-primary text-ui-on-primary hover:bg-ui-primary/90`,
+  secondary: `${RAISED} border-ui-border bg-ui-surface text-ui-foreground hover:border-ui-muted/60 hover:bg-ui-foreground/5`,
+  danger: `${RAISED} border-transparent bg-ui-danger text-ui-on-danger hover:bg-ui-danger/90`,
+  ghost: 'border-transparent bg-transparent text-ui-muted hover:bg-ui-foreground/5 hover:text-ui-foreground',
+  'ghost-danger': 'border-transparent bg-transparent text-ui-muted hover:bg-ui-danger/10 hover:text-ui-danger',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -27,11 +32,24 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: 'h-12 px-6 text-lg gap-2.5',
 };
 
+/** Square sizes used when only the icon is visible. */
+const ICON_SIZE_CLASSES: Record<ButtonSize, string> = {
+  sm: 'h-8 w-8 text-sm',
+  md: 'h-10 w-10 text-base',
+  lg: 'h-12 w-12 text-lg',
+};
+
+/**
+ * Shape, shadow and movement come from theme tokens (`--ui-border-width`,
+ * `--ui-shadow*`, `--ui-hover-shift`, `--ui-press-shift`), so each theme decides
+ * whether the button lifts, sinks or stays still.
+ */
 const BASE_CLASSES =
-  'inline-flex items-center justify-center rounded-ui font-semibold transition ' +
+  'inline-flex items-center justify-center rounded-ui border-ui font-ui-heading font-semibold ' +
+  'transition duration-150 ease-out motion-reduce:transform-none motion-reduce:transition-none ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-ui-background ' +
-  'disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none';
+  'disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none';
 
 /**
  * Button with visual variants, sizes and a loading state.
@@ -39,6 +57,12 @@ const BASE_CLASSES =
  * @example
  * <ui-button label="Save" variant="primary" size="md" (clicked)="save()" />
  * <ui-button label="Delete" variant="danger" [loading]="isDeleting()" />
+ *
+ * Icon slot: project an element with the `uiButtonIcon` attribute. With `iconOnly`
+ * the label is kept for screen readers and shown as a tooltip.
+ * <ui-button label="Delete" variant="ghost-danger" iconOnly>
+ *   <svg uiButtonIcon ...></svg>
+ * </ui-button>
  */
 @Component({
   selector: 'ui-button',
@@ -62,6 +86,9 @@ export class ButtonComponent {
   /** Shows an inline spinner and blocks interaction while `true`. */
   readonly loading = input(false, { transform: booleanAttribute });
 
+  /** Shows only the projected icon; `label` becomes the accessible name and tooltip. */
+  readonly iconOnly = input(false, { transform: booleanAttribute });
+
   /** Emitted on click, only when the button is neither `disabled` nor `loading`. */
   readonly clicked = output<void>();
 
@@ -70,7 +97,9 @@ export class ButtonComponent {
 
   /** Tailwind classes resolved from the current variant and size. */
   protected readonly classes = computed(
-    () => `${BASE_CLASSES} ${VARIANT_CLASSES[this.variant()]} ${SIZE_CLASSES[this.size()]}`,
+    () =>
+      `${BASE_CLASSES} ${VARIANT_CLASSES[this.variant()]} ` +
+      (this.iconOnly() ? ICON_SIZE_CLASSES[this.size()] : SIZE_CLASSES[this.size()]),
   );
 
   /** Handles the native click and emits `clicked` only when the button is active. */

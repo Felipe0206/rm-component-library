@@ -53,7 +53,7 @@ const APPEARANCE_CLASSES: Record<SelectAppearance, string> = {
 };
 
 const BASE_CLASSES =
-  'w-full appearance-none rounded-ui border text-ui-foreground transition-colors ' +
+  'w-full appearance-none rounded-ui border-ui text-ui-foreground transition-colors ' +
   'focus-visible:outline-none focus-visible:ring-2';
 
 /** Lowercases and removes accents so "episodio" matches "Episódio". */
@@ -326,7 +326,7 @@ export class SelectComponent {
 
   protected checkboxClasses(filled: boolean): string {
     const state = filled ? 'border-ui-primary bg-ui-primary text-ui-on-primary' : 'border-ui-muted';
-    return `flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${state}`;
+    return `flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border-2 transition-colors ${state}`;
   }
 
   protected optionClasses(index: number, option: SelectOption): string {

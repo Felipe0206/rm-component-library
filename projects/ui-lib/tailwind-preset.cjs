@@ -2,7 +2,7 @@
  * Tailwind CSS v3 preset for ui-lib.
  *
  * Maps the CSS variables from `styles/theme.css` to Tailwind utilities
- * (bg-ui-primary, text-ui-foreground, rounded-ui, ...).
+ * (bg-ui-primary, rounded-ui, border-ui, shadow-ui, font-ui-heading, ...).
  *
  * Usage in the consumer's tailwind.config.js:
  *   presets: [require('ui-lib/tailwind-preset')]
@@ -31,9 +31,23 @@ module.exports = {
       },
       borderRadius: {
         ui: 'var(--ui-radius)',
+        'ui-pill': 'var(--ui-radius-pill)',
+      },
+      borderWidth: {
+        ui: 'var(--ui-border-width)',
       },
       boxShadow: {
-        'ui-glow': '0 0 16px rgb(var(--ui-color-primary) / 0.5)',
+        ui: 'var(--ui-shadow)',
+        'ui-hover': 'var(--ui-shadow-hover)',
+        'ui-active': 'var(--ui-shadow-active)',
+      },
+      translate: {
+        'ui-hover': 'var(--ui-hover-shift)',
+        'ui-press': 'var(--ui-press-shift)',
+      },
+      fontFamily: {
+        'ui-heading': 'var(--ui-font-heading)',
+        'ui-label': 'var(--ui-font-label)',
       },
     },
   },

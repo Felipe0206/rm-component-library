@@ -37,11 +37,11 @@ const DENSITY_CLASSES: Record<TableDensity, string> = {
 };
 
 const BADGE_CLASSES: Record<TableBadgeTone, string> = {
-  success: 'bg-ui-primary/15 text-ui-primary',
-  danger: 'bg-ui-danger/15 text-ui-danger',
-  warning: 'bg-ui-accent/15 text-ui-accent',
-  info: 'bg-ui-secondary/15 text-ui-secondary',
-  neutral: 'bg-ui-foreground/10 text-ui-muted',
+  success: 'bg-ui-primary/10 text-ui-primary ring-ui-primary/30',
+  danger: 'bg-ui-danger/10 text-ui-danger ring-ui-danger/30',
+  warning: 'bg-ui-accent/10 text-ui-accent ring-ui-accent/30',
+  info: 'bg-ui-secondary/10 text-ui-secondary ring-ui-secondary/30',
+  neutral: 'bg-ui-foreground/5 text-ui-muted ring-ui-muted/30',
 };
 
 const DEFAULT_ACTION_LABELS: Record<TableActionType, string> = {
@@ -201,7 +201,7 @@ export class TableComponent<T extends object> {
 
   protected badgeClasses(row: T, column: TableColumn<T>): string {
     const tone = column.badgeTone ? column.badgeTone(row) : 'neutral';
-    return `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${BADGE_CLASSES[tone]}`;
+    return `inline-flex items-center gap-1.5 rounded-ui-pill px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${BADGE_CLASSES[tone]}`;
   }
 
   protected alignClass(column: TableColumn<T>): string {

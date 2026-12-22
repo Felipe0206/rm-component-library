@@ -3,6 +3,7 @@
   [class]="classes()"
   [disabled]="isInactive()"
   [attr.aria-busy]="loading() || null"
+  [attr.title]="iconOnly() ? label() : null"
   (click)="handleClick()"
 >
   @if (loading()) {
@@ -11,5 +12,8 @@
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
     </svg>
   }
-  <span>{{ label() }}</span>
+  <span class="contents" [class.hidden]="loading() && iconOnly()">
+    <ng-content select="[uiButtonIcon]" />
+  </span>
+  <span [class.sr-only]="iconOnly()">{{ label() }}</span>
 </button>
