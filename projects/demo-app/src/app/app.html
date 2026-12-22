@@ -36,6 +36,93 @@
   <p class="text-ui-muted">
     Clicks emitted: <span class="font-bold text-ui-accent">{{ clicks() }}</span>
   </p>
+
+  <h1 class="mb-8 mt-16 text-3xl font-bold text-ui-primary">ui-card</h1>
+
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <!-- Profile card: media + header badge + details -->
+    <ui-card title="Rick Sanchez" subtitle="Human · Male" (headerClicked)="onHeaderClicked()">
+      <div uiCardMedia class="relative h-64 overflow-hidden">
+        <img
+          class="h-full w-full object-cover object-[center_35%] transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          src="https://rickandmortyapi.com/api/character/avatar/1.jpeg"
+          alt="Rick Sanchez"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-ui-surface via-ui-surface/10 to-transparent"
+          aria-hidden="true"
+        ></div>
+      </div>
+      <span
+        uiCardHeaderAside
+        class="inline-flex items-center gap-1.5 rounded-full bg-ui-primary/15 px-2.5 py-1 text-xs font-semibold text-ui-primary"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-ui-primary"></span> Alive
+      </span>
+      <dl class="grid grid-cols-2 gap-3 text-sm">
+        <div>
+          <dt class="text-ui-muted">Origin</dt>
+          <dd class="font-medium">Earth (C-137)</dd>
+        </div>
+        <div>
+          <dt class="text-ui-muted">Location</dt>
+          <dd class="font-medium">Citadel of Ricks</dd>
+        </div>
+      </dl>
+    </ui-card>
+
+    <!-- Episode card: code badge + metadata -->
+    <ui-card title="Pilot" subtitle="December 2, 2013" elevation="outlined" (headerClicked)="onHeaderClicked()">
+      <span
+        uiCardHeaderAside
+        class="rounded-md bg-ui-secondary/15 px-2 py-1 font-mono text-xs font-bold text-ui-secondary"
+      >
+        S01E01
+      </span>
+      <p class="text-sm text-ui-muted">
+        Rick moves in with his daughter's family and becomes a bad influence on his grandson, Morty.
+      </p>
+      <p class="mt-4 text-sm">
+        <span class="font-bold text-ui-accent">19</span>
+        <span class="text-ui-muted">characters appear</span>
+      </p>
+    </ui-card>
+
+    <!-- Location card: key/value list -->
+    <ui-card title="Citadel of Ricks" subtitle="Space station" elevation="outlined" (headerClicked)="onHeaderClicked()">
+      <dl class="space-y-2 text-sm">
+        <div class="flex justify-between">
+          <dt class="text-ui-muted">Dimension</dt>
+          <dd class="font-medium">unknown</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-ui-muted">Residents</dt>
+          <dd class="font-medium">101</dd>
+        </div>
+      </dl>
+    </ui-card>
+
+    <!-- Stat card: big number -->
+    <ui-card title="Characters" subtitle="Total in the API" elevation="flat" (headerClicked)="onHeaderClicked()">
+      <p class="text-5xl font-black tracking-tight text-ui-primary">826</p>
+      <p class="mt-2 text-sm text-ui-muted">across 51 episodes and 126 locations</p>
+    </ui-card>
+
+    <!-- Confirmation card: text + footer actions -->
+    <ui-card title="Delete record?" subtitle="This action needs confirmation" (headerClicked)="onHeaderClicked()">
+      <p class="text-sm text-ui-muted">
+        <span class="font-semibold text-ui-foreground">Morty Smith</span> will be removed from the list.
+      </p>
+      <div uiCardFooter class="flex gap-2">
+        <ui-button label="Cancel" variant="secondary" size="sm" />
+        <ui-button label="Delete" variant="danger" size="sm" (clicked)="onClicked()" />
+      </div>
+    </ui-card>
+  </div>
+
+  <p class="mt-6 text-ui-muted">
+    Header clicks emitted: <span class="font-bold text-ui-accent">{{ headerClicks() }}</span>
+  </p>
 </main>
 
 <router-outlet />
