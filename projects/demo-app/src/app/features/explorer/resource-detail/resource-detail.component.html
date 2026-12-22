@@ -1,0 +1,138 @@
+@let detail = view();
+<ui-card [title]="detail.title" [subtitle]="detail.subtitle || null">
+  <div uiCardHeaderAside class="flex items-center gap-2">
+    <span class="font-ui-label text-xs text-ui-muted">#{{ fileNumber(detail.id) }}</span>
+    <ui-button label="Close" variant="secondary" size="sm" iconOnly (clicked)="closed.emit()">
+      <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+      </svg>
+    </ui-button>
+  </div>
+
+  <div class="grid gap-6" [class]="detail.image ? 'sm:grid-cols-[13rem_1fr]' : ''">
+    @if (detail.image) {
+      <div class="relative">
+        <img
+          [src]="detail.image"
+          [alt]="detail.title"
+          width="300"
+          height="300"
+          class="aspect-square w-full rounded-2xl object-cover shadow-ui-hover ring-4 ring-ui-surface"
+        />
+        @if (detail.status; as status) {
+          <span class="absolute left-3 top-3 shadow-ui" [class]="pill(status).classes">
+            <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+            {{ pill(status).label }}
+          </span>
+        }
+      </div>
+    }
+
+    <dl class="divide-y divide-ui-foreground/[0.06] self-start">
+      @for (field of detail.fields; track field.label) {
+        <div class="flex items-baseline justify-between gap-4 py-3 first:pt-0">
+          <dt class="shrink-0 text-sm text-ui-muted">{{ field.label }}</dt>
+          <dd class="min-w-0 truncate text-right text-sm font-medium" [attr.title]="field.value">{{ field.value }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+
+  @if (detail.relatedIds.length) {
+    <section class="mt-6 border-t border-ui-foreground/[0.06] pt-5" [attr.aria-label]="detail.relatedTitle">
+      @if (detail.relatedKind === 'episode') {
+        <h4 class="mb-4 text-sm font-semibold">Appearances</h4>
+
+        @if (appearance(); as stats) {
+          <dl class="mb-5 grid gap-3 sm:grid-cols-3">
+            <div class="rounded-xl bg-ui-background/60 px-4 py-3">
+              <dt class="text-xs text-ui-muted">First appearance</dt>
+              <dd class="mt-1 truncate text-sm font-semibold" [attr.title]="stats.first.name">{{ stats.first.name }}</dd>
+              <dd class="font-ui-label text-xs text-ui-muted">{{ stats.first.episode }} · {{ stats.first.air_date }}</dd>
+            </div>
+            <div class="rounded-xl bg-ui-background/60 px-4 py-3">
+              <dt class="text-xs text-ui-muted">Last appearance</dt>
+              <dd class="mt-1 truncate text-sm font-semibold" [attr.title]="stats.last.name">{{ stats.last.name }}</dd>
+              <dd class="font-ui-label text-xs text-ui-muted">{{ stats.last.episode }} · {{ stats.last.air_date }}</dd>
+            </div>
+            <div class="rounded-xl bg-ui-background/60 px-4 py-3">
+              <dt class="text-xs text-ui-muted">Screen time</dt>
+              <dd class="mt-1 text-sm font-semibold">{{ stats.count }} of {{ stats.total }} episodes</dd>
+              <dd class="mt-2 h-1.5 overflow-hidden rounded-full bg-ui-foreground/[0.08]">
+                <span class="block h-full rounded-full bg-ui-primary" [style.width.%]="stats.percent"></span>
+              </dd>
+            </div>
+          </dl>
+        }
+
+        @if (seasons().length) {
+          <div class="flex gap-2 sm:gap-4" role="img" [attr.aria-label]="'Appears in ' + detail.relatedIds.length + ' episodes'">
+            @for (group of seasons(); track group.season) {
+              <div class="min-w-0" [style.flex-grow]="group.cells.length" style="flex-basis: 0">
+                <div class="flex gap-0.5">
+                  @for (cell of group.cells; track cell.id) {
+                    <span
+                      class="h-7 flex-1 rounded-[3px]"
+                      [class]="cell.on ? 'bg-ui-primary' : 'bg-ui-foreground/[0.08]'"
+                      [attr.title]="cell.label"
+                    ></span>
+                  }
+                </div>
+                <p class="mt-2 flex flex-col text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-1">
+                  <span class="font-medium"><span class="sm:hidden">S</span><span class="hidden sm:inline">Season </span>{{ group.season }}</span>
+                  <span class="font-ui-label text-ui-muted">{{ group.appeared }}/{{ group.cells.length }}</span>
+                </p>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="h-12 animate-pulse rounded-lg bg-ui-foreground/[0.06]"></div>
+        }
+      } @else {
+        <h4 class="mb-4 flex items-baseline justify-between text-sm font-semibold">
+          {{ detail.relatedTitle }}
+          <span class="text-xs font-normal text-ui-muted">{{ detail.relatedIds.length }}</span>
+        </h4>
+        <ul class="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 lg:grid-cols-8">
+          @for (character of relatedCharacters(); track $index) {
+            <li class="min-w-0 text-center">
+              @if (character) {
+                <div class="relative mx-auto w-fit">
+                  <img
+                    [src]="character.image"
+                    [alt]="character.name"
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    class="h-14 w-14 rounded-full object-cover shadow-ui ring-2 ring-ui-surface"
+                  />
+                  <span
+                    class="absolute bottom-0 right-0 h-3 w-3 rounded-full ring-2 ring-ui-surface"
+                    [class]="dot(character.status)"
+                    [attr.title]="character.status"
+                  ></span>
+                </div>
+                <p class="mt-1.5 truncate text-xs font-medium" [attr.title]="character.name">{{ character.name }}</p>
+              } @else {
+                <div class="mx-auto h-14 w-14 animate-pulse rounded-full bg-ui-foreground/10"></div>
+                <div class="mx-auto mt-2 h-2.5 w-12 animate-pulse rounded bg-ui-foreground/10"></div>
+              }
+            </li>
+          }
+          @if (hiddenCount() > 0) {
+            <li class="text-center">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ui-foreground/[0.06] text-sm font-semibold">
+                +{{ hiddenCount() }}
+              </div>
+              <p class="mt-1.5 text-xs text-ui-muted">more</p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <div uiCardFooter class="flex justify-end">
+    <ui-button label="Close" variant="secondary" (clicked)="closed.emit()" />
+  </div>
+</ui-card>

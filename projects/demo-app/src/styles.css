@@ -2,24 +2,247 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Rick & Morty theme: overrides the ui-lib default tokens */
+/*
+ * Demo themes. Both only override ui-lib tokens: the components are not touched,
+ * which is what the theme switch in the header demonstrates.
+ *
+ * Look: cartoon "sticker" style taken from the show — warm yellow page, ink outlines,
+ * solid offset shadows and the portal green. The shell (header, hero, footer) is dark green.
+ */
 :root {
-  /* Native controls (select dropdowns, scrollbars) render in dark mode */
-  color-scheme: dark;
+  color-scheme: light;
 
-  --ui-color-primary: 151 206 76;
-  --ui-color-on-primary: 11 16 32;
-  --ui-color-secondary: 0 181 204;
-  --ui-color-on-secondary: 11 16 32;
-  --ui-color-accent: 240 225 74;
-  --ui-color-danger: 239 68 68;
+  /* Readable green for text and buttons on light surfaces (white text 4.8:1) */
+  --ui-color-primary: 37 122 35;
+  --ui-color-on-primary: 255 255 255;
+  --ui-color-secondary: 8 112 140;
+  --ui-color-on-secondary: 255 255 255;
+  --ui-color-accent: 202 138 4;
+  --ui-color-danger: 205 32 32;
   --ui-color-on-danger: 255 255 255;
 
-  --ui-color-background: 11 16 32;
-  --ui-color-surface: 20 27 48;
-  --ui-color-foreground: 226 232 240;
-  --ui-color-muted: 148 163 184;
-  --ui-color-border: 45 58 87;
+  /* Surfaces: Morty-shirt yellow page, white cards, ink text and outlines */
+  --ui-color-background: 251 231 161;
+  --ui-color-surface: 255 255 255;
+  --ui-color-foreground: 17 17 17;
+  --ui-color-muted: 84 78 62;
+  --ui-color-border: 17 17 17;
 
-  --ui-radius: 0.75rem;
+  /* Shape */
+  --ui-radius: 0.875rem;
+  --ui-radius-pill: 9999px;
+  --ui-border-width: 2px;
+
+  /* Elevation: solid ink offset shadows, the element lifts on hover and sinks on press */
+  --ui-shadow: 3px 3px 0 rgb(17 17 17);
+  --ui-shadow-hover: 5px 5px 0 rgb(17 17 17);
+  --ui-shadow-active: 0 0 0 rgb(17 17 17);
+
+  /* Motion */
+  --ui-hover-shift: 2px;
+  --ui-press-shift: 3px;
+
+  /* Typography */
+  --ui-font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --ui-font-label: 'Bricolage Grotesque', system-ui, sans-serif;
+
+  /* Page dots */
+  --dots: 236 208 122;
+
+  /* Demo only: one color per season */
+  --season-1: 21 128 61;
+  --season-2: 3 105 161;
+  --season-3: 180 83 9;
+  --season-4: 190 18 60;
+  --season-5: 109 40 217;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ui-color-primary: 151 206 76; /* the show's portal green */
+  --ui-color-on-primary: 12 20 10;
+  --ui-color-secondary: 103 232 249;
+  --ui-color-on-secondary: 10 14 12;
+  --ui-color-accent: 250 204 21;
+  --ui-color-danger: 248 113 113;
+  --ui-color-on-danger: 24 8 8;
+
+  --ui-color-background: 24 26 22;
+  --ui-color-surface: 38 41 36;
+  --ui-color-foreground: 244 244 240;
+  --ui-color-muted: 176 180 168;
+  --ui-color-border: 0 0 0;
+
+  --ui-shadow: 3px 3px 0 rgb(0 0 0);
+  --ui-shadow-hover: 5px 5px 0 rgb(0 0 0);
+  --ui-shadow-active: 0 0 0 rgb(0 0 0);
+
+  --dots: 44 48 40;
+
+  --season-1: 134 239 172;
+  --season-2: 125 211 252;
+  --season-3: 252 211 77;
+  --season-4: 253 164 175;
+  --season-5: 196 181 253;
+}
+
+@layer base {
+  body {
+    @apply bg-ui-background text-ui-foreground antialiased;
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    background-image: radial-gradient(rgb(var(--dots)) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  ::selection {
+    background-color: rgb(var(--ui-color-primary) / 0.25);
+  }
+}
+
+/* Featured character swap: a short fade with a touch of blur hides the image change */
+@keyframes feature-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+}
+
+.feature-in {
+  animation: feature-in 420ms cubic-bezier(0.23, 1, 0.32, 1) 120ms backwards;
+}
+
+/* New portrait opens like a portal: a circle that grows from the center over the old one */
+@keyframes portal-in {
+  from {
+    clip-path: circle(0% at 50% 50%);
+    transform: scale(1.12) rotate(-4deg);
+  }
+  to {
+    clip-path: circle(75% at 50% 50%);
+    transform: none;
+  }
+}
+
+.portal-in {
+  animation: portal-in 750ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Active carousel dot fills up until the next character */
+@keyframes carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.carousel-progress {
+  transform-origin: left;
+  animation: carousel-progress linear forwards;
+}
+
+/* Toast entrance */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.toast-in {
+  animation: toast-in 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-in,
+  .portal-in {
+    animation: none;
+  }
+}
+
+/*
+ * Brand shell: header, hero and footer. It re-maps the ui-lib tokens for everything inside it,
+ * so the library components (buttons, selects...) restyle themselves on the dark green background.
+ */
+.shell-brand {
+  --ui-color-background: 13 59 44; /* deep portal green */
+  --ui-color-surface: 255 255 255;
+  --ui-color-foreground: 255 255 255;
+  --ui-color-muted: 196 222 204;
+  --ui-color-border: 17 17 17;
+  --ui-color-primary: 151 206 76; /* portal green, ink text on it */
+  --ui-color-on-primary: 17 17 17;
+  --ui-color-danger: 248 113 113;
+
+  background-color: rgb(var(--ui-color-background));
+  color: rgb(var(--ui-color-foreground));
+}
+
+/* Secondary buttons in the shell are white stickers with ink text */
+.shell-brand .shell-light {
+  --ui-color-foreground: 17 17 17;
+  --ui-color-muted: 84 78 62;
+}
+
+[data-theme='dark'] .shell-brand {
+  --ui-color-background: 10 40 30;
+  --ui-color-border: 0 0 0;
+}
+
+/* Docs: dotted stage behind live previews */
+.doc-stage {
+  background-color: rgb(var(--ui-color-background) / 0.55);
+  background-image: radial-gradient(rgb(var(--ui-color-border) / 0.13) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Docs: bullet lists with inline code */
+.doc-list {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 48rem;
+  color: rgb(var(--ui-color-muted));
+}
+
+.doc-list li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.doc-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid rgb(var(--ui-color-border));
+  border-radius: 9999px;
+  background: rgb(var(--ui-color-primary));
+}
+
+.doc-list code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: rgb(var(--ui-color-foreground));
+}
+
+/* Docs: new output in a playground log */
+@keyframes log-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.log-in {
+  animation: log-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-in {
+    animation: none;
+  }
 }

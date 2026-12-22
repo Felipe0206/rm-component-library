@@ -1,0 +1,566 @@
+<!-- Hero: a carousel of featured characters; "Open another portal" brings a random one -->
+<section
+  class="shell-brand relative overflow-hidden border-b-4 border-ui-border"
+  aria-roledescription="carousel"
+  aria-label="Featured characters"
+>
+  <div class="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16 lg:px-8 lg:pb-16 lg:pt-12">
+    <!-- Portrait: the whole character, framed like a sticker. New portraits open like a portal. -->
+    <div class="relative mx-auto w-56 sm:w-72 lg:order-2 lg:w-[24rem]" aria-hidden="true">
+      <div class="absolute -inset-5 rounded-full border-[10px] border-ui-primary/25 lg:-inset-8"></div>
+      <div class="relative aspect-square rotate-2 overflow-hidden rounded-[2rem] border-4 border-ui-border bg-ui-surface/10 shadow-[10px_10px_0_rgb(var(--ui-color-border))]">
+        @if (leavingFeatured(); as leaving) {
+          <img [src]="leaving.image" alt="" width="300" height="300" class="absolute inset-0 h-full w-full object-cover" />
+        }
+        @if (featured(); as character) {
+          @for (item of [character]; track item.id) {
+            <img [src]="item.image" alt="" width="300" height="300" class="portal-in absolute inset-0 h-full w-full object-cover" />
+          }
+        } @else {
+          <div class="absolute inset-0 animate-pulse bg-ui-foreground/10"></div>
+        }
+      </div>
+    </div>
+
+    <div class="lg:order-1">
+      <div class="min-h-[13rem] sm:min-h-[15rem]" aria-live="polite">
+        @if (featured(); as character) {
+          @for (item of [character]; track item.id) {
+            <div class="feature-in">
+              <span class="inline-block -rotate-2 rounded-lg border-2 border-ui-border bg-ui-primary px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ui-on-primary shadow-ui">
+                Featured · #{{ fileNumber(item.id) }}
+              </span>
+              <h1 class="mt-4 font-extrabold leading-[0.9] tracking-[-0.045em]" [class]="featuredTitleSize()">
+                {{ item.name }}
+              </h1>
+              <p class="mt-4 text-lg text-ui-muted">
+                {{ item.species }} · {{ item.episode.length }} {{ item.episode.length === 1 ? 'episode' : 'episodes' }} ·
+                last seen at {{ item.location.name }}
+              </p>
+            </div>
+          }
+        } @else {
+          <div aria-hidden="true">
+            <div class="h-7 w-40 animate-pulse rounded-lg bg-ui-foreground/15"></div>
+            <div class="mt-4 h-20 w-3/4 animate-pulse rounded-xl bg-ui-foreground/15"></div>
+            <div class="mt-4 h-5 w-2/3 animate-pulse rounded bg-ui-foreground/15"></div>
+          </div>
+        }
+      </div>
+
+      <div class="mt-7 flex flex-wrap gap-3">
+        <ui-button label="Open file" size="lg" [disabled]="!featured()" (clicked)="openFeatured()" />
+        <ui-button class="shell-light" label="Open another portal" variant="secondary" size="lg" [loading]="portalLoading()" (clicked)="openPortal()">
+          <svg uiButtonIcon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" d="M12 6a6 6 0 0 1 6 6M12 18a6 6 0 0 1-6-6" />
+          </svg>
+        </ui-button>
+      </div>
+
+      <!-- Carousel controls: one dot per featured character (the active one fills up), plus pause/play -->
+      <div class="mt-8 flex items-center gap-3">
+        <div class="flex items-center gap-1.5" role="group" aria-label="Choose a featured character">
+          @for (slot of featuredSlots; track slot.id) {
+            <button
+              type="button"
+              class="relative h-3 overflow-hidden rounded-full border-2 border-ui-border transition-[width] duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary focus-visible:ring-offset-2 focus-visible:ring-offset-ui-background motion-reduce:transition-none"
+              [class]="featuredIndex() === slot.index ? 'w-10 bg-ui-surface/30' : 'w-3 bg-ui-surface hover:bg-ui-primary'"
+              [attr.aria-label]="'Show featured character ' + (slot.index + 1) + ' of ' + featuredSlots.length"
+              [attr.aria-current]="featuredIndex() === slot.index ? 'true' : null"
+              (click)="showFeatured(slot.index)"
+            >
+              @if (featuredIndex() === slot.index) {
+                @if (rotating()) {
+                  @for (key of [featured()?.id]; track key) {
+                    <span class="carousel-progress absolute inset-0 bg-ui-primary" [style.animation-duration.ms]="rotateMs"></span>
+                  }
+                } @else {
+                  <span class="absolute inset-0 bg-ui-primary"></span>
+                }
+              }
+            </button>
+          }
+        </div>
+        <ui-button
+          class="shell-light"
+          variant="secondary"
+          size="sm"
+          iconOnly
+          [label]="rotationPaused() ? 'Play the carousel' : 'Pause the carousel'"
+          (clicked)="toggleRotation()"
+        >
+          @if (rotationPaused()) {
+            <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" /></svg>
+          } @else {
+            <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+          }
+        </ui-button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Toolbar (sticky on large screens) -->
+<section aria-label="Filters" class="relative z-20 mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:sticky lg:top-20 lg:px-8">
+  <div
+    class="grid gap-3 rounded-2xl border-2 border-ui-border bg-ui-surface p-4 shadow-[6px_6px_0_rgb(var(--ui-color-border))] sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] lg:items-start lg:p-5"
+  >
+    <div class="sm:col-span-2 lg:col-span-1">
+      <label for="explorer-search" class="mb-1.5 block text-sm font-medium">Search</label>
+      <div class="relative">
+        <svg
+          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ui-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" />
+        </svg>
+        <input
+          #search
+          id="explorer-search"
+          type="search"
+          autocomplete="off"
+          enterkeyhint="search"
+          aria-keyshortcuts="/"
+          [value]="searchDraft()"
+          [placeholder]="searchPlaceholder()"
+          (input)="onSearchInput($event)"
+          (keydown.enter)="submitSearch()"
+          class="h-10 w-full rounded-ui border-ui border-ui-border bg-ui-surface pl-10 pr-12 text-sm transition-colors placeholder:text-ui-muted hover:border-ui-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary [&::-webkit-search-cancel-button]:hidden"
+        />
+        @if (searchDraft()) {
+          <button
+            type="button"
+            class="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-ui-muted transition-colors hover:bg-ui-foreground/5 hover:text-ui-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary"
+            aria-label="Clear search"
+            (click)="clearSearch()"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        } @else {
+          <kbd
+            class="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-ui-border bg-ui-background px-1.5 font-ui-label text-xs text-ui-muted sm:block"
+            aria-hidden="true"
+          >/</kbd>
+        }
+      </div>
+    </div>
+
+    <ui-select
+      label="Resource"
+      [options]="resourceOptions()"
+      [value]="store.resource()"
+      (valueChange)="onResourceChange($event)"
+    />
+    <ui-select
+      label="Status"
+      placeholder="All statuses"
+      [options]="statusOptions"
+      [value]="store.status()"
+      [disabled]="!statusEnabled()"
+      [hint]="statusEnabled() ? null : 'Only characters have a status.'"
+      (valueChange)="onStatusChange($event)"
+    />
+    @switch (store.resource()) {
+      @case ('character') {
+        <ui-select
+          label="Gender"
+          placeholder="All genders"
+          [options]="genderOptions"
+          [value]="store.gender()"
+          (valueChange)="onGenderChange($event)"
+        />
+      }
+      @case ('episode') {
+        <ui-select
+          label="Season"
+          placeholder="All seasons"
+          [options]="seasonOptions"
+          [value]="store.season() === null ? null : '' + store.season()"
+          (valueChange)="onSeasonChange($event)"
+        />
+      }
+      @default {
+        <div class="hidden lg:block"></div>
+      }
+    }
+
+    <div class="sm:col-span-2 lg:col-span-1">
+      <span class="mb-1.5 block text-sm font-medium" id="view-label">View</span>
+      <div role="group" aria-labelledby="view-label" class="flex h-10 w-fit items-center rounded-ui border-ui border-ui-border bg-ui-surface p-0.5">
+        @for (mode of viewModes; track mode.value) {
+          <button
+            type="button"
+            class="h-full rounded-[calc(var(--ui-radius)-0.25rem)] px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary"
+            [class]="viewMode() === mode.value ? 'bg-ui-foreground text-ui-background' : 'text-ui-muted hover:text-ui-foreground'"
+            [attr.aria-pressed]="viewMode() === mode.value"
+            (click)="setView(mode.value)"
+          >
+            {{ mode.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+  <!-- Section title + summary -->
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-3xl font-extrabold tracking-tight">{{ resourceTitle() }}</h2>
+    <p class="mt-1 text-sm text-ui-muted" aria-live="polite">
+      @if (store.loading()) {
+        Loading {{ resourceLabel() }}…
+      } @else if (range(); as range) {
+        Showing <span class="font-medium text-ui-foreground">{{ range.start }}–{{ range.end }}</span> of
+        <span class="font-medium text-ui-foreground">{{ range.total.toLocaleString() }}</span> {{ resourceLabel() }}
+      }
+    </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      @if (store.removedCount()) {
+        <ui-button
+          [label]="'Restore ' + store.removedCount() + ' deleted'"
+          variant="ghost"
+          size="sm"
+          (clicked)="store.restoreRemoved()"
+        />
+      }
+      @if (store.hasFilters()) {
+        <ui-button label="Reset filters" variant="secondary" size="sm" (clicked)="resetFilters()" />
+      }
+    </div>
+  </div>
+
+  @if (viewMode() === 'cards') {
+    @if (store.error(); as error) {
+      <div role="alert" class="flex flex-col items-center gap-4 rounded-ui border-2 border-ui-border bg-ui-surface px-6 py-16 text-center shadow-ui">
+        <span class="grid h-12 w-12 place-items-center rounded-full bg-ui-danger/10 text-ui-danger">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+          </svg>
+        </span>
+        <p class="max-w-md text-sm text-ui-muted">{{ error }}</p>
+        <ui-button label="Retry" variant="secondary" (clicked)="store.retry()" />
+      </div>
+    } @else if (store.loading()) {
+      <ul class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" aria-busy="true" aria-label="Loading">
+        @for (index of skeletons; track index) {
+          <li class="relative aspect-[3/4] overflow-hidden rounded-[1.25rem] border-2 border-ui-border bg-ui-surface shadow-[5px_5px_0_rgb(var(--ui-color-border))]">
+            <div class="h-full animate-pulse bg-ui-foreground/5"></div>
+            <div class="absolute inset-x-2.5 bottom-2.5 space-y-2 rounded-xl border-2 border-ui-border bg-ui-surface px-3 py-2.5">
+              <div class="h-4 w-2/3 animate-pulse rounded bg-ui-foreground/10"></div>
+              <div class="h-3 w-1/2 animate-pulse rounded bg-ui-foreground/10"></div>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      @switch (store.resource()) {
+        @case ('character') {
+          @if (store.characters().length) {
+            <ul class="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              @for (character of store.characters(); track character.id) {
+                <li>
+                  <article
+                    class="group relative aspect-[3/4] overflow-hidden rounded-[1.25rem] border-2 border-ui-border bg-ui-surface shadow-[5px_5px_0_rgb(var(--ui-color-border))] transition-[transform,box-shadow] duration-200 ease-out focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_rgb(var(--ui-color-border))] motion-reduce:transition-none"
+                  >
+                    <span class="absolute inset-0 grid place-items-center text-5xl font-extrabold text-ui-muted/50" aria-hidden="true">
+                      {{ character.name.charAt(0) }}
+                    </span>
+                    <img
+                      appImageFallback
+                      [src]="character.image"
+                      alt=""
+                      width="300"
+                      height="300"
+                      loading="lazy"
+                      class="relative h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                    />
+
+                    <span class="absolute left-2.5 top-2.5" [class]="statusPill(character.status)">
+                      <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
+                      {{ statusLabel(character.status) }}
+                    </span>
+
+                    <!-- The name plate is the main action; its ::after stretches over the whole poster -->
+                    <div class="absolute inset-x-2.5 bottom-2.5 rounded-xl border-2 border-ui-border bg-ui-surface px-3 py-2">
+                      <button
+                        type="button"
+                        class="block w-full text-left after:absolute after:inset-0 after:rounded-[1.1rem] focus-visible:outline-none focus-visible:after:ring-4 focus-visible:after:ring-ui-primary"
+                        [attr.aria-label]="'Open ' + character.name"
+                        (click)="viewCharacter(character)"
+                      >
+                        <span class="line-clamp-2 text-sm font-extrabold leading-tight sm:text-base">{{ character.name }}</span>
+                        <span class="block truncate text-xs font-semibold text-ui-muted">
+                          {{ character.species }} · {{ character.episode.length }} {{ character.episode.length === 1 ? 'ep' : 'eps' }}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div class="absolute right-2.5 top-2.5 z-10 rounded-full border-2 border-ui-border bg-ui-surface opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
+                      <ui-button [label]="'Delete ' + character.name" variant="ghost-danger" size="sm" iconOnly (clicked)="askDelete({ resource: 'character', item: character })">
+                        <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+                        </svg>
+                      </ui-button>
+                    </div>
+                  </article>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="rounded-ui border-2 border-dashed border-ui-border bg-ui-surface px-6 py-16">
+              <app-empty-state [message]="emptyMessage()" />
+            </div>
+          }
+        }
+        @case ('episode') {
+          <!-- Season legend: explains the colors and filters by season -->
+          <div class="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by season">
+            <span class="mr-1 text-sm text-ui-muted">Seasons</span>
+            @for (option of seasonOptions; track option.value) {
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary"
+                [class]="'' + store.season() === option.value ? 'border-ui-foreground bg-ui-foreground/5' : 'border-ui-border hover:border-ui-muted/60'"
+                [attr.aria-pressed]="'' + store.season() === option.value"
+                (click)="onSeasonChange('' + store.season() === option.value ? null : option.value)"
+              >
+                <span class="h-2 w-2 rounded-full" [class]="seasonDot(+option.value)"></span>
+                {{ option.label }}
+              </button>
+            }
+          </div>
+
+          @if (store.episodes().length) {
+            @for (group of seasonGroups(); track group.season) {
+              <section class="mb-10 last:mb-0" [attr.aria-label]="'Season ' + group.season">
+                <h2 class="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span class="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
+                    <span class="h-2.5 w-2.5 rounded-full" [class]="seasonDot(group.season)"></span>
+                    Season {{ group.season }}
+                  </span>
+                  <span class="text-sm text-ui-muted">
+                    {{ group.episodes.length }} {{ group.episodes.length === 1 ? 'episode' : 'episodes' }} · {{ group.years }}
+                  </span>
+                </h2>
+                <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  @for (episode of group.episodes; track episode.id) {
+                    <li>
+                      <ui-card
+                        class="h-full"
+                        [title]="episode.name"
+                        [subtitle]="episode.air_date + ' · ' + episode.characters.length + ' characters'"
+                        [divided]="false"
+                        (headerClicked)="viewEpisode(episode)"
+                      >
+                        <div uiCardMedia class="relative aspect-[16/10] overflow-hidden">
+                          <app-collage class="h-full" [avatars]="preview(episode.characters)" />
+                          <span
+                            class="absolute left-3 top-3 rounded-full bg-ui-surface px-2.5 py-0.5 text-xs font-medium shadow-ui"
+                            [class]="seasonText(group.season)"
+                          >
+                            {{ episode.episode }}
+                          </span>
+                        </div>
+            <div uiCardHeaderAside class="flex">
+              <ui-button label="View details" variant="ghost" size="sm" iconOnly (clicked)="viewEpisode(episode)">
+              <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              </ui-button>
+              <ui-button [label]="'Delete ' + episode.name" variant="ghost-danger" size="sm" iconOnly (clicked)="askDelete({ resource: 'episode', item: episode })">
+              <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+              </svg>
+              </ui-button>
+            </div>
+                      </ui-card>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          } @else {
+            <div class="rounded-ui border-2 border-dashed border-ui-border bg-ui-surface px-6 py-16">
+              <app-empty-state [message]="emptyMessage()" />
+            </div>
+          }
+        }
+        @case ('location') {
+          @if (store.locations().length) {
+            <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              @for (location of store.locations(); track location.id) {
+                <li>
+                  <ui-card
+                    class="h-full"
+                    [title]="location.name"
+                    [subtitle]="(location.dimension || 'Unknown dimension') + ' · ' + location.residents.length + (location.residents.length === 1 ? ' resident' : ' residents')"
+                    [divided]="false"
+                    (headerClicked)="viewLocation(location)"
+                  >
+                    <div uiCardMedia class="relative aspect-[16/10] overflow-hidden">
+                      <app-collage class="h-full" emptyText="No known residents" [avatars]="preview(location.residents)" />
+                      <span class="absolute left-3 top-3 rounded-full bg-ui-surface px-2.5 py-0.5 text-xs font-medium shadow-ui">
+                        {{ location.type || 'Unknown' }}
+                      </span>
+                    </div>
+            <div uiCardHeaderAside class="flex">
+              <ui-button label="View details" variant="ghost" size="sm" iconOnly (clicked)="viewLocation(location)">
+              <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              </ui-button>
+              <ui-button [label]="'Delete ' + location.name" variant="ghost-danger" size="sm" iconOnly (clicked)="askDelete({ resource: 'location', item: location })">
+              <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+              </svg>
+              </ui-button>
+            </div>
+                  </ui-card>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="rounded-ui border-2 border-dashed border-ui-border bg-ui-surface px-6 py-16">
+              <app-empty-state [message]="emptyMessage()" />
+            </div>
+          }
+        }
+      }
+    }
+  } @else {
+    <!-- Table view: one typed instance per resource -->
+    @switch (store.resource()) {
+      @case ('character') {
+        <ui-table
+          caption="Characters"
+          [columns]="characterColumns"
+          [rows]="store.characters()"
+          [loading]="store.loading()"
+          [errorMessage]="store.error()"
+          [emptyMessage]="emptyMessage()"
+          (retry)="store.retry()"
+          (actionTriggered)="onCharacterAction($event)"
+        >
+          <app-empty-state uiTableEmpty [message]="emptyMessage()" />
+        </ui-table>
+      }
+      @case ('episode') {
+        <ui-table
+          caption="Episodes"
+          [columns]="episodeColumns"
+          [rows]="store.episodes()"
+          [loading]="store.loading()"
+          [errorMessage]="store.error()"
+          [emptyMessage]="emptyMessage()"
+          (retry)="store.retry()"
+          (actionTriggered)="onEpisodeAction($event)"
+        >
+          <app-empty-state uiTableEmpty [message]="emptyMessage()" />
+        </ui-table>
+      }
+      @case ('location') {
+        <ui-table
+          caption="Locations"
+          [columns]="locationColumns"
+          [rows]="store.locations()"
+          [loading]="store.loading()"
+          [errorMessage]="store.error()"
+          [emptyMessage]="emptyMessage()"
+          (retry)="store.retry()"
+          (actionTriggered)="onLocationAction($event)"
+        >
+          <app-empty-state uiTableEmpty [message]="emptyMessage()" />
+        </ui-table>
+      }
+    }
+  }
+
+  <!-- Pagination -->
+  @if (store.info(); as info) {
+    @if (info.pages > 1 && !store.error()) {
+      <nav aria-label="Pagination" class="mt-12 flex flex-col items-center justify-between gap-4 border-t-2 border-ui-border pt-6 sm:flex-row">
+        <p class="text-sm text-ui-muted">Page {{ store.page() }} of {{ info.pages }}</p>
+        <div class="flex items-center gap-1">
+          <ui-button
+            label="Previous page"
+            variant="ghost"
+            size="sm"
+            iconOnly
+            [disabled]="!info.prev || store.loading()"
+            (clicked)="goToPage(store.page() - 1)"
+          >
+            <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+            </svg>
+          </ui-button>
+          @for (page of pageList(); track $index) {
+            @if (page === null) {
+              <span class="px-1.5 text-sm text-ui-muted" aria-hidden="true">…</span>
+            } @else {
+              <ui-button
+                [label]="'' + page"
+                [variant]="page === store.page() ? 'primary' : 'ghost'"
+                size="sm"
+                [disabled]="store.loading() && page !== store.page()"
+                (clicked)="goToPage(page)"
+              />
+            }
+          }
+          <ui-button
+            label="Next page"
+            variant="ghost"
+            size="sm"
+            iconOnly
+            [disabled]="!info.next || store.loading()"
+            (clicked)="goToPage(store.page() + 1)"
+          >
+            <svg uiButtonIcon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+            </svg>
+          </ui-button>
+        </div>
+      </nav>
+    }
+  }
+</div>
+
+<!-- Detail -->
+<app-modal label="Details" size="xl" [open]="!!selected()" (closed)="selected.set(null)">
+  @if (selected(); as entry) {
+    <app-resource-detail [entry]="entry" (closed)="selected.set(null)" />
+  }
+</app-modal>
+
+<!-- Delete confirmation -->
+<app-modal label="Confirm deletion" [open]="!!pendingDelete()" (closed)="pendingDelete.set(null)">
+  @if (pendingDelete(); as entry) {
+    <ui-card elevation="flat" [title]="'Delete ' + entry.item.name + '?'" [subtitle]="'#' + fileNumber(entry.item.id)">
+      <div class="flex items-start gap-4">
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ui-danger/10 text-ui-danger">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+          </svg>
+        </span>
+        <p class="text-sm leading-relaxed text-ui-muted">
+          It will be removed from the list for this session. You can undo it right after, or restore it later.
+        </p>
+      </div>
+      <div uiCardFooter class="flex justify-end gap-2">
+        <ui-button label="Cancel" variant="secondary" (clicked)="pendingDelete.set(null)" />
+        <ui-button label="Delete" variant="danger" (clicked)="confirmDelete()" />
+      </div>
+    </ui-card>
+  }
+</app-modal>

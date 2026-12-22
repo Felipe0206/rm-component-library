@@ -1,300 +1,663 @@
-<main class="min-h-screen bg-ui-background p-8 text-ui-foreground">
-  <h1 class="mb-8 text-3xl font-bold text-ui-primary">ui-button</h1>
+<!-- Reusable bits -->
+<ng-template #portalIcon>
+  <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path stroke-linecap="round" d="M12 6a6 6 0 0 1 6 6M12 18a6 6 0 0 1-6-6" />
+  </svg>
+</ng-template>
 
-  <section class="mb-8">
-    <h2 class="mb-3 text-ui-muted">Variants</h2>
-    <div class="flex flex-wrap gap-3">
-      <ui-button label="Primary" (clicked)="onClicked()" />
-      <ui-button label="Secondary" variant="secondary" (clicked)="onClicked()" />
-      <ui-button label="Danger" variant="danger" (clicked)="onClicked()" />
-    </div>
-  </section>
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <!-- Intro -->
+  <header class="pb-8 pt-10 sm:pt-14">
+    <span class="inline-block -rotate-2 rounded-lg border-2 border-ui-border bg-ui-primary px-3 py-1 font-ui-label text-xs font-extrabold uppercase tracking-wide text-ui-on-primary shadow-ui">
+      ui-lib · v0.1.0
+    </span>
+    <h1 class="mt-4 text-5xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl">Components</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ui-muted">
+      Four standalone components built with the Signals API, OnPush change detection and Tailwind CSS v3. Every
+      example on this page is live: change the controls and the code updates with them.
+    </p>
+    <ul class="mt-6 flex flex-wrap gap-2 text-sm font-bold">
+      @for (fact of facts; track fact) {
+        <li class="rounded-full border-2 border-ui-border bg-ui-surface px-3 py-1">{{ fact }}</li>
+      }
+    </ul>
+  </header>
 
-  <section class="mb-8">
-    <h2 class="mb-3 text-ui-muted">Sizes</h2>
-    <div class="flex flex-wrap items-center gap-3">
-      <ui-button label="Small" size="sm" />
-      <ui-button label="Medium" size="md" />
-      <ui-button label="Large" size="lg" />
-    </div>
-  </section>
-
-  <section class="mb-8">
-    <h2 class="mb-3 text-ui-muted">States</h2>
-    <div class="flex flex-wrap gap-3">
-      <ui-button label="Disabled" disabled (clicked)="onClicked()" />
-      <ui-button label="Loading" loading (clicked)="onClicked()" />
-      <ui-button
-        label="Simulate loading"
-        variant="secondary"
-        [loading]="isLoading()"
-        (clicked)="simulateLoading()"
-      />
-    </div>
-  </section>
-
-  <p class="text-ui-muted">
-    Clicks emitted: <span class="font-bold text-ui-accent">{{ clicks() }}</span>
-  </p>
-
-  <h1 class="mb-8 mt-16 text-3xl font-bold text-ui-primary">ui-card</h1>
-
-  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    <!-- Profile card: media + header badge + details -->
-    <ui-card title="Rick Sanchez" subtitle="Human · Male" (headerClicked)="onHeaderClicked()">
-      <div uiCardMedia class="relative h-64 overflow-hidden">
-        <img
-          class="h-full w-full object-cover object-[center_35%] transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          src="https://rickandmortyapi.com/api/character/avatar/1.jpeg"
-          alt="Rick Sanchez"
-        />
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-ui-surface via-ui-surface/10 to-transparent"
-          aria-hidden="true"
-        ></div>
-      </div>
-      <span
-        uiCardHeaderAside
-        class="inline-flex items-center gap-1.5 rounded-full bg-ui-primary/15 px-2.5 py-1 text-xs font-semibold text-ui-primary"
-      >
-        <span class="h-1.5 w-1.5 rounded-full bg-ui-primary"></span> Alive
-      </span>
-      <dl class="grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <dt class="text-ui-muted">Origin</dt>
-          <dd class="font-medium">Earth (C-137)</dd>
-        </div>
-        <div>
-          <dt class="text-ui-muted">Location</dt>
-          <dd class="font-medium">Citadel of Ricks</dd>
-        </div>
-      </dl>
-    </ui-card>
-
-    <!-- Episode card: code badge + metadata -->
-    <ui-card title="Pilot" subtitle="December 2, 2013" elevation="outlined" (headerClicked)="onHeaderClicked()">
-      <span
-        uiCardHeaderAside
-        class="rounded-md bg-ui-secondary/15 px-2 py-1 font-mono text-xs font-bold text-ui-secondary"
-      >
-        S01E01
-      </span>
-      <p class="text-sm text-ui-muted">
-        Rick moves in with his daughter's family and becomes a bad influence on his grandson, Morty.
-      </p>
-      <p class="mt-4 text-sm">
-        <span class="font-bold text-ui-accent">19</span>
-        <span class="text-ui-muted">characters appear</span>
-      </p>
-    </ui-card>
-
-    <!-- Location card: key/value list -->
-    <ui-card title="Citadel of Ricks" subtitle="Space station" elevation="outlined" (headerClicked)="onHeaderClicked()">
-      <dl class="space-y-2 text-sm">
-        <div class="flex justify-between">
-          <dt class="text-ui-muted">Dimension</dt>
-          <dd class="font-medium">unknown</dd>
-        </div>
-        <div class="flex justify-between">
-          <dt class="text-ui-muted">Residents</dt>
-          <dd class="font-medium">101</dd>
-        </div>
-      </dl>
-    </ui-card>
-
-    <!-- Stat card: big number -->
-    <ui-card title="Characters" subtitle="Total in the API" elevation="flat" (headerClicked)="onHeaderClicked()">
-      <p class="text-5xl font-black tracking-tight text-ui-primary">826</p>
-      <p class="mt-2 text-sm text-ui-muted">across 51 episodes and 126 locations</p>
-    </ui-card>
-
-    <!-- Confirmation card: text + footer actions -->
-    <ui-card title="Delete record?" subtitle="This action needs confirmation" (headerClicked)="onHeaderClicked()">
-      <p class="text-sm text-ui-muted">
-        <span class="font-semibold text-ui-foreground">Morty Smith</span> will be removed from the list.
-      </p>
-      <div uiCardFooter class="flex gap-2">
-        <ui-button label="Cancel" variant="secondary" size="sm" />
-        <ui-button label="Delete" variant="danger" size="sm" (clicked)="onClicked()" />
-      </div>
-    </ui-card>
-  </div>
-
-  <p class="mt-6 text-ui-muted">
-    Header clicks emitted: <span class="font-bold text-ui-accent">{{ headerClicks() }}</span>
-  </p>
-
-  <h1 class="mb-8 mt-16 text-3xl font-bold text-ui-primary">ui-select</h1>
-
-  <div class="grid max-w-4xl gap-6 sm:grid-cols-2">
-    <ui-select
-      label="Resource"
-      [options]="resourceOptions"
-      [(value)]="resource"
-      (selectionChange)="onResourceChange($event)"
-    />
-
-    <div class="flex items-end gap-2">
-      <ui-select
-        class="flex-1"
-        label="Status"
-        placeholder="All statuses"
-        [options]="statusOptions"
-        [(value)]="status"
-        (selectionChange)="onSelectionChange($event)"
-      />
-      <ui-button label="Clear" variant="secondary" [disabled]="status() === null" (clicked)="status.set(null)" />
-    </div>
-
-    <ui-select label="Loading" placeholder="Loading options…" [options]="statusOptions" loading />
-
-    <ui-select label="Disabled" placeholder="Not available" [options]="statusOptions" disabled />
-
-    <ui-select
-      label="With error"
-      placeholder="Choose a status"
-      [options]="statusOptions"
-      error="Could not load the options. Try again."
-    />
-
-    <ui-select label="Filled appearance" placeholder="Choose a status" [options]="statusOptions" appearance="filled" />
-  </div>
-
-  <h2 class="mb-3 mt-8 text-ui-muted">Searchable · groups · descriptions · disabled option</h2>
-  <div class="grid max-w-4xl gap-6 sm:grid-cols-2">
-    <ui-select
-      label="Character"
-      placeholder="Pick a character"
-      searchPlaceholder="Search by name or origin…"
-      noResultsText="No characters found"
-      hint="Grouped by species. Evil Morty is disabled."
-      [options]="characterOptions"
-      [(value)]="character"
-      (selectionChange)="onSelectionChange($event)"
-      searchable
-      clearable
-      required
-    />
-
-    <ui-select
-      label="Native with groups"
-      placeholder="Pick a character"
-      hint="Native mode renders groups with optgroup."
-      [options]="characterOptions"
-      [(value)]="character"
-      clearable
-    />
-  </div>
-  <p class="mt-3 text-ui-muted">
-    Character value: <span class="font-mono font-bold text-ui-accent">{{ character() ?? 'null' }}</span>
-  </p>
-
-  <h2 class="mb-3 mt-8 text-ui-muted">Multiple selection</h2>
-  <div class="grid max-w-4xl gap-6 sm:grid-cols-2">
-    <ui-select
-      label="Build your team"
-      placeholder="Pick up to 5 characters"
-      hint="Max 5. Select all respects the search filter."
-      [options]="characterOptions"
-      [(values)]="team"
-      [maxSelections]="5"
-      multiple
-      searchable
-      clearable
-    />
-
-    <ui-select
-      label="Statuses (multiple, no search)"
-      placeholder="Any status"
-      [options]="statusOptions"
-      [maxVisibleChips]="3"
-      multiple
-      clearable
-    />
-  </div>
-  <p class="mt-3 text-ui-muted">
-    Team values: <span class="font-mono font-bold text-ui-accent">{{ team().join(', ') || '[]' }}</span>
-  </p>
-
-  <h2 class="mb-3 mt-8 text-ui-muted">Remote search (simulated API, 600 ms)</h2>
-  <div class="grid max-w-4xl gap-6 sm:grid-cols-2">
-    <ui-select
-      label="Search the multiverse"
-      placeholder="Type to search…"
-      searchPlaceholder="Type a name…"
-      noResultsText="Type at least one letter"
-      [options]="remoteOptions()"
-      [loading]="remoteLoading()"
-      [(value)]="remoteValue"
-      (searchChange)="onRemoteSearch($event)"
-      searchable
-      remoteSearch
-      clearable
-    />
-  </div>
-
-  <h2 class="mb-3 mt-8 text-ui-muted">Sizes (aligned with ui-button)</h2>
-  <div class="grid max-w-4xl gap-4 sm:grid-cols-3">
-    <div class="flex items-end gap-2">
-      <ui-select class="flex-1" label="Small" size="sm" [options]="statusOptions" />
-      <ui-button label="Go" size="sm" />
-    </div>
-    <div class="flex items-end gap-2">
-      <ui-select class="flex-1" label="Medium" size="md" [options]="statusOptions" />
-      <ui-button label="Go" size="md" />
-    </div>
-    <div class="flex items-end gap-2">
-      <ui-select class="flex-1" label="Large" size="lg" [options]="statusOptions" />
-      <ui-button label="Go" size="lg" />
-    </div>
-  </div>
-
-  <dl class="mt-6 space-y-1 text-ui-muted">
-    <div>
-      Resource value: <span class="font-mono font-bold text-ui-accent">{{ resource() ?? 'null' }}</span>
-    </div>
-    <div>
-      Status value: <span class="font-mono font-bold text-ui-accent">{{ status() ?? 'null' }}</span>
-    </div>
-    <div>
-      Last selectionChange:
-      <span class="font-mono font-bold text-ui-accent">{{ lastSelection()?.label ?? '—' }}</span>
-    </div>
-  </dl>
-
-  <h1 class="mb-6 mt-16 text-3xl font-bold text-ui-primary">ui-table</h1>
-
-  <div class="mb-4 flex flex-wrap items-center gap-2">
-    <span class="mr-2 text-sm text-ui-muted">State:</span>
-    <ui-button label="Data" size="sm" [variant]="tableState() === 'data' ? 'primary' : 'secondary'" (clicked)="tableState.set('data')" />
-    <ui-button label="Loading" size="sm" [variant]="tableState() === 'loading' ? 'primary' : 'secondary'" (clicked)="tableState.set('loading')" />
-    <ui-button label="Empty" size="sm" [variant]="tableState() === 'empty' ? 'primary' : 'secondary'" (clicked)="tableState.set('empty')" />
-    <ui-button label="Error" size="sm" [variant]="tableState() === 'error' ? 'primary' : 'secondary'" (clicked)="tableState.set('error')" />
-    <span class="ml-4 mr-2 text-sm text-ui-muted">Density:</span>
-    <ui-button label="Comfortable" size="sm" [variant]="tableDensity() === 'comfortable' ? 'primary' : 'secondary'" (clicked)="tableDensity.set('comfortable')" />
-    <ui-button label="Compact" size="sm" [variant]="tableDensity() === 'compact' ? 'primary' : 'secondary'" (clicked)="tableDensity.set('compact')" />
-  </div>
-
-  <ui-table
-    caption="Rick and Morty characters"
-    [columns]="tableColumns"
-    [rows]="tableState() === 'empty' ? [] : tableRows()"
-    [loading]="tableState() === 'loading'"
-    [errorMessage]="tableState() === 'error' ? 'The portal gun misfired: could not reach the Rick and Morty API.' : null"
-    [density]="tableDensity()"
-    emptyMessage="No characters in this dimension."
-    (actionTriggered)="onTableAction($event)"
-    (retry)="tableState.set('data')"
+  <!-- Phone and tablet navigation -->
+  <nav
+    class="sticky top-16 z-20 -mx-4 border-y-2 border-ui-border bg-ui-background/95 px-4 py-2 backdrop-blur-sm sm:-mx-6 sm:px-6 lg:hidden"
+    aria-label="Documentation sections"
   >
-    <div uiTableFooter class="flex items-center justify-between text-sm text-ui-muted">
-      <span>{{ tableRows().length }} characters</span>
-      <ui-button label="Restore deleted" size="sm" variant="secondary" (clicked)="resetTableRows()" />
-    </div>
-  </ui-table>
+    <ul data-strip class="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+      @for (item of nav; track item.id) {
+        <li class="shrink-0">
+          <a
+            class="inline-flex min-h-9 items-center rounded-full border-2 px-3 text-sm font-bold transition-colors duration-150 motion-reduce:transition-none"
+            [class]="activeSection() === item.id ? 'border-ui-border bg-ui-foreground text-ui-background' : 'border-transparent text-ui-muted'"
+            [href]="'/components#' + item.id"
+            [attr.aria-current]="activeSection() === item.id ? 'true' : null"
+            (click)="goTo($event, item.id)"
+          >
+            {{ item.tag ?? item.label }}
+          </a>
+        </li>
+      }
+    </ul>
+    @if (activeItem().subs.length) {
+      <ul data-strip class="mt-1.5 flex gap-1 overflow-x-auto border-t-2 border-ui-border/10 pt-1.5 [scrollbar-width:none]">
+        @for (sub of activeItem().subs; track sub.id) {
+          <li class="shrink-0">
+            <a
+              class="inline-flex min-h-8 items-center rounded-lg px-2.5 text-[13px] font-semibold transition-colors duration-150 motion-reduce:transition-none"
+              [class]="activeSub() === sub.id ? 'bg-ui-primary text-ui-on-primary' : 'text-ui-muted'"
+              [href]="'/components#' + sub.id"
+              [attr.aria-current]="activeSub() === sub.id ? 'true' : null"
+              (click)="goTo($event, sub.id)"
+            >
+              {{ sub.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </nav>
 
-  <p class="mt-4 text-ui-muted">
-    Last actionTriggered: <span class="font-mono font-bold text-ui-accent">{{ lastAction() }}</span>
-  </p>
-</main>
+  <div class="lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-12">
+    <!-- Desktop navigation -->
+    <nav class="hidden lg:block" aria-label="Documentation sections">
+      <div class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4 pt-2 [scrollbar-width:thin]">
+        <p class="mb-2 font-ui-label text-xs font-bold uppercase tracking-widest text-ui-muted">On this page</p>
+        <ul class="border-l-2 border-ui-border/15">
+          @for (item of nav; track item.id) {
+            @if (item.id === 'button') {
+              <li class="pb-1 pl-4 pt-4 font-ui-label text-xs font-bold uppercase tracking-widest text-ui-muted">Components</li>
+            }
+            <li>
+              <a
+                class="-ml-0.5 flex min-h-9 items-center justify-between gap-2 border-l-2 pl-4 pr-2 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none"
+                [class]="activeSection() === item.id ? 'border-ui-primary text-ui-foreground' : 'border-transparent text-ui-muted hover:border-ui-border/40 hover:text-ui-foreground'"
+                [href]="'/components#' + item.id"
+                [attr.aria-current]="activeSection() === item.id ? 'true' : null"
+                (click)="goTo($event, item.id)"
+              >
+                {{ item.label }}
+                @if (item.tag) {
+                  <code class="font-mono text-[11px] text-ui-muted">{{ item.tag }}</code>
+                }
+              </a>
+              @if (item.subs.length) {
+                <ul class="mb-1.5" [attr.aria-label]="item.label + ' sections'">
+                  @for (sub of item.subs; track sub.id) {
+                    <li>
+                      <a
+                        class="-ml-0.5 flex min-h-7 items-center gap-2 border-l-2 pl-7 pr-2 text-[13px] transition-colors duration-150 motion-reduce:transition-none"
+                        [class]="activeSub() === sub.id ? 'border-ui-primary font-bold text-ui-foreground' : 'border-transparent text-ui-muted hover:text-ui-foreground'"
+                        [href]="'/components#' + sub.id"
+                        [attr.aria-current]="activeSub() === sub.id ? 'true' : null"
+                        (click)="goTo($event, sub.id)"
+                      >
+                        <span class="h-1.5 w-1.5 rounded-full" [class]="activeSub() === sub.id ? 'bg-ui-primary' : 'bg-ui-border/30'"></span>
+                        {{ sub.label }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </nav>
 
-<router-outlet />
+    <main class="min-w-0 space-y-24 pb-24 pt-8 lg:pt-2">
+      <!-- ================================================================ Getting started -->
+      <section id="getting-started" data-doc tabindex="-1" class="scroll-mt-44 outline-none lg:scroll-mt-24">
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Getting started</h2>
+        <p class="mt-3 max-w-2xl text-ui-muted">
+          The workspace has two projects: <code class="font-mono text-sm font-bold text-ui-foreground">ui-lib</code>, the library, and
+          <code class="font-mono text-sm font-bold text-ui-foreground">demo-app</code>, which uses it only through its public API.
+        </p>
+
+        <ol class="mt-8 space-y-8">
+          @for (step of steps; track step.title; let index = $index) {
+            <li class="grid gap-3 md:grid-cols-[2.5rem_minmax(0,1fr)]">
+              <span class="grid h-10 w-10 place-items-center rounded-full border-2 border-ui-border bg-ui-surface font-extrabold shadow-ui">{{ index + 1 }}</span>
+              <div class="min-w-0">
+                <h3 class="text-lg font-extrabold">{{ step.title }}</h3>
+                <p class="mb-3 text-sm text-ui-muted">{{ step.text }}</p>
+                <app-code-block [language]="step.language" [code]="step.code" />
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <!-- ================================================================ Theming -->
+      <section id="theming" data-doc tabindex="-1" class="scroll-mt-44 outline-none lg:scroll-mt-24">
+        <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Theming</h2>
+        <p class="mt-3 max-w-2xl text-ui-muted">
+          Components never use fixed colors. They read CSS variables, so a theme is just another set of values: the dark
+          mode and the green header of this app are the same components with other tokens. Colors hold RGB channels so
+          Tailwind can apply opacity, like <code class="font-mono text-sm">bg-ui-primary/10</code>.
+        </p>
+        <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          @for (swatch of swatches; track swatch.token) {
+            <li class="overflow-hidden rounded-xl border-2 border-ui-border bg-ui-surface">
+              <span class="block h-12 border-b-2 border-ui-border" [class]="swatch.className"></span>
+              <code class="block truncate px-2.5 py-2 font-mono text-xs font-semibold">--ui-color-{{ swatch.token }}</code>
+            </li>
+          }
+        </ul>
+        <app-code-block class="mt-6" language="css" [code]="themeTokens" />
+      </section>
+
+      <!-- ================================================================ Button -->
+      <section id="button" data-doc tabindex="-1" class="scroll-mt-44 outline-none lg:scroll-mt-24">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Button</h2>
+          <code class="-rotate-2 rounded-lg border-2 border-ui-border bg-ui-surface px-2 py-0.5 font-mono text-sm font-bold shadow-ui">&lt;ui-button&gt;</code>
+        </div>
+        <p class="mt-3 max-w-2xl text-lg text-ui-muted">
+          Triggers an action. It has five variants, three sizes, an icon slot and a loading state that blocks the click
+          until the work is done.
+        </p>
+        <app-code-block class="mt-5" language="ts" [code]="imports.button" />
+
+        <h3 id="button-playground" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Playground</h3>
+        <div class="grid rounded-2xl border-2 border-ui-border bg-ui-surface shadow-[6px_6px_0_rgb(var(--ui-color-border))] lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div class="doc-stage flex min-h-[15rem] flex-col items-center justify-center gap-5 rounded-t-[14px] p-8 lg:rounded-l-[14px] lg:rounded-tr-none">
+            <ui-button
+              [label]="bLabel() || 'Button'"
+              [variant]="bVariant()"
+              [size]="bSize()"
+              [disabled]="bDisabled()"
+              [loading]="bLoading()"
+              [iconOnly]="bIconOnly()"
+              (clicked)="buttonLog.push('clicked')"
+            >
+              @if (bIcon() || bIconOnly()) {
+                <svg uiButtonIcon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" d="M12 6a6 6 0 0 1 6 6M12 18a6 6 0 0 1-6-6" />
+                </svg>
+              }
+            </ui-button>
+            <p class="max-w-xs text-center text-xs text-ui-muted">Turn on disabled or loading and click: the output stays silent.</p>
+          </div>
+          <div class="space-y-4 border-t-2 border-ui-border p-4 lg:border-l-2 lg:border-t-0">
+            <label class="block">
+              <code class="font-mono text-[13px] font-semibold">label</code>
+              <input
+                #labelInput
+                type="text"
+                class="mt-1.5 w-full rounded-lg border-2 border-ui-border bg-ui-surface px-3 py-2 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary sm:text-sm"
+                [value]="bLabel()"
+                (input)="bLabel.set(labelInput.value)"
+              />
+            </label>
+            <div>
+              <code class="font-mono text-[13px] font-semibold">variant</code>
+              <app-segmented class="mt-1.5" label="variant" [options]="buttonVariants" [(value)]="bVariant" />
+            </div>
+            <div>
+              <code class="font-mono text-[13px] font-semibold">size</code>
+              <app-segmented class="mt-1.5" label="size" [options]="sizes" [(value)]="bSize" />
+            </div>
+            <div class="space-y-1 border-t-2 border-ui-border/10 pt-2">
+              <app-switch label="disabled" [(checked)]="bDisabled" />
+              <app-switch label="loading" [(checked)]="bLoading" />
+              <app-switch label="iconOnly" [(checked)]="bIconOnly" />
+              <app-switch label="[uiButtonIcon]" [(checked)]="bIcon" />
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+          <app-code-block [code]="buttonCode()" />
+          <app-event-log [entries]="buttonLog.entries()" />
+        </div>
+
+        <h3 id="button-examples" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Examples</h3>
+        <div class="grid gap-10">
+          <app-doc-example heading="Variants" description="Primary for the main action, danger for destructive ones, ghost inside dense surfaces." [code]="snippets.BUTTON_VARIANTS">
+            <div class="flex flex-wrap gap-3">
+              <ui-button label="Primary" />
+              <ui-button label="Secondary" variant="secondary" />
+              <ui-button label="Danger" variant="danger" />
+              <ui-button label="Ghost" variant="ghost" />
+            </div>
+          </app-doc-example>
+          <app-doc-example heading="Sizes" description="Same heights as ui-select, so they line up in a toolbar." [code]="snippets.BUTTON_SIZES">
+            <div class="flex flex-wrap items-center gap-3">
+              <ui-button label="Small" size="sm" />
+              <ui-button label="Medium" size="md" />
+              <ui-button label="Large" size="lg" />
+            </div>
+          </app-doc-example>
+          <app-doc-example heading="States" description="Loading shows a spinner and blocks the click; the last one loads for two seconds." [code]="snippets.BUTTON_STATES">
+            <div class="flex flex-wrap gap-3">
+              <ui-button label="Disabled" disabled />
+              <ui-button label="Loading" loading />
+              <ui-button label="Simulate loading" variant="secondary" [loading]="isLoading()" (clicked)="simulateLoading()" />
+            </div>
+          </app-doc-example>
+          <app-doc-example heading="Inside a form" description="type=&quot;submit&quot; sends the form with a click or with Enter; reset clears it." [code]="snippets.BUTTON_FORM">
+            <form class="flex flex-wrap items-end gap-3" (submit)="onSearchSubmit($event, queryInput.value)" (reset)="submitted.set(null)">
+              <label class="block min-w-0 flex-1 basis-48">
+                <span class="text-sm font-semibold">Character name</span>
+                <input
+                  #queryInput
+                  name="query"
+                  type="text"
+                  placeholder="Try Rick and press Enter"
+                  class="mt-1.5 h-11 w-full rounded-ui border-ui border-ui-border bg-ui-surface px-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary sm:text-sm"
+                />
+              </label>
+              <ui-button label="Search" type="submit" />
+              <ui-button label="Clear" type="reset" variant="secondary" />
+            </form>
+            <p class="mt-3 text-sm text-ui-muted" aria-live="polite">
+              @if (submitted(); as query) {
+                Form submitted with <code class="font-mono font-bold text-ui-foreground">{{ query }}</code>
+              } @else {
+                Nothing submitted yet.
+              }
+            </p>
+          </app-doc-example>
+          <app-doc-example heading="With icon" description="Project any svg with the uiButtonIcon attribute." [code]="snippets.BUTTON_ICONS">
+            <div class="flex flex-wrap items-center gap-3">
+              <ui-button label="Open another portal" variant="secondary">
+                <svg uiButtonIcon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" d="M12 6a6 6 0 0 1 6 6M12 18a6 6 0 0 1-6-6" />
+                </svg>
+              </ui-button>
+              <ui-button label="Delete Morty Smith" variant="ghost-danger" iconOnly>
+                <svg uiButtonIcon class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+                </svg>
+              </ui-button>
+            </div>
+          </app-doc-example>
+        </div>
+
+        <h3 id="button-api" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">API</h3>
+        <app-api-table caption="ui-button API" [rows]="api.button" />
+        <h4 class="mb-3 mt-6 font-extrabold">Types</h4>
+        <app-code-block language="ts" [code]="types.button" />
+
+        <h3 id="button-a11y" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Accessibility</h3>
+        <ul class="doc-list">
+          <li>Renders a native <code>button</code>, so Enter and Space work and it is in the tab order.</li>
+          <li>Disabled uses the native attribute; while loading it sets <code>aria-busy</code> and ignores clicks.</li>
+          <li>With <code>iconOnly</code> the label stays as the accessible name and appears as a tooltip.</li>
+          <li>Visible focus ring on keyboard focus. With reduced motion the button does not lift or sink.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ Card -->
+      <section id="card" data-doc tabindex="-1" class="scroll-mt-44 outline-none lg:scroll-mt-24">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Card</h2>
+          <code class="-rotate-2 rounded-lg border-2 border-ui-border bg-ui-surface px-2 py-0.5 font-mono text-sm font-bold shadow-ui">&lt;ui-card&gt;</code>
+        </div>
+        <p class="mt-3 max-w-2xl text-lg text-ui-muted">
+          Groups related content under a clickable header. The body is projected with ng-content, and optional slots add
+          media, a header badge and footer actions. The detail modal of the explorer is a ui-card.
+        </p>
+        <app-code-block class="mt-5" language="ts" [code]="imports.card" />
+
+        <h3 id="card-playground" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Playground</h3>
+        <div class="grid rounded-2xl border-2 border-ui-border bg-ui-surface shadow-[6px_6px_0_rgb(var(--ui-color-border))] lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div class="doc-stage flex min-h-[15rem] items-center justify-center rounded-t-[14px] p-6 sm:p-10 lg:rounded-l-[14px] lg:rounded-tr-none">
+            <ui-card
+              class="w-full max-w-sm"
+              [title]="cTitle() || 'Card'"
+              [subtitle]="cSubtitle() ? 'Human · Male' : null"
+              [elevation]="cElevation()"
+              [divided]="cDivided()"
+              (headerClicked)="cardLog.push('headerClicked')"
+            >
+              @if (cMedia()) {
+                <div uiCardMedia class="h-52 overflow-hidden">
+                  <img class="h-full w-full object-cover object-[center_35%]" src="https://rickandmortyapi.com/api/character/avatar/1.jpeg" alt="Rick Sanchez" width="300" height="300" />
+                </div>
+              }
+              @if (cAside()) {
+                <span uiCardHeaderAside class="inline-flex items-center gap-1.5 rounded-full border-2 border-ui-border bg-ui-surface px-2.5 py-0.5 text-xs font-bold text-ui-primary">
+                  <span class="h-1.5 w-1.5 rounded-full bg-current"></span> Alive
+                </span>
+              }
+              <dl class="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <dt class="text-ui-muted">Origin</dt>
+                  <dd class="font-semibold">Earth (C-137)</dd>
+                </div>
+                <div>
+                  <dt class="text-ui-muted">Location</dt>
+                  <dd class="font-semibold">Citadel of Ricks</dd>
+                </div>
+              </dl>
+              @if (cFooter()) {
+                <div uiCardFooter class="flex justify-end">
+                  <ui-button label="Open file" size="sm" (clicked)="cardLog.push('clicked', 'footer button')" />
+                </div>
+              }
+            </ui-card>
+          </div>
+          <div class="space-y-4 border-t-2 border-ui-border p-4 lg:border-l-2 lg:border-t-0">
+            <label class="block">
+              <code class="font-mono text-[13px] font-semibold">title</code>
+              <input
+                #titleInput
+                type="text"
+                class="mt-1.5 w-full rounded-lg border-2 border-ui-border bg-ui-surface px-3 py-2 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary sm:text-sm"
+                [value]="cTitle()"
+                (input)="cTitle.set(titleInput.value)"
+              />
+            </label>
+            <div>
+              <code class="font-mono text-[13px] font-semibold">elevation</code>
+              <app-segmented class="mt-1.5" label="elevation" [options]="elevations" [(value)]="cElevation" />
+            </div>
+            <div class="space-y-1 border-t-2 border-ui-border/10 pt-2">
+              <app-switch label="subtitle" [(checked)]="cSubtitle" />
+              <app-switch label="divided" [(checked)]="cDivided" />
+              <app-switch label="[uiCardMedia]" [(checked)]="cMedia" />
+              <app-switch label="[uiCardHeaderAside]" [(checked)]="cAside" />
+              <app-switch label="[uiCardFooter]" [(checked)]="cFooter" />
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+          <app-code-block [code]="cardCode()" />
+          <app-event-log [entries]="cardLog.entries()" />
+        </div>
+
+        <h3 id="card-examples" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Examples</h3>
+        <div class="grid gap-10 xl:grid-cols-3 xl:gap-6">
+          <app-doc-example heading="Outlined" description="Episode summary with a code badge." [code]="snippets.CARD_EPISODE">
+            <ui-card title="Pilot" subtitle="December 2, 2013" elevation="outlined">
+              <span uiCardHeaderAside class="rounded-md border-2 border-ui-border bg-ui-background px-2 py-0.5 font-mono text-xs font-bold">S01E01</span>
+              <p class="text-sm text-ui-muted">Rick moves in with his daughter's family and becomes a bad influence on Morty.</p>
+            </ui-card>
+          </app-doc-example>
+          <app-doc-example heading="Flat" description="A metric that does not compete for attention." [code]="snippets.CARD_STAT">
+            <ui-card title="Characters" subtitle="Total in the API" elevation="flat">
+              <p class="text-5xl font-black tracking-tight text-ui-primary">826</p>
+            </ui-card>
+          </app-doc-example>
+          <app-doc-example heading="Footer actions" description="The delete confirmation of the explorer." [code]="snippets.CARD_CONFIRM">
+            <ui-card title="Delete record?" subtitle="This action needs confirmation">
+              <p class="text-sm text-ui-muted"><span class="font-bold text-ui-foreground">Morty Smith</span> will be removed from the list.</p>
+              <div uiCardFooter class="flex justify-end gap-2">
+                <ui-button label="Cancel" variant="secondary" size="sm" />
+                <ui-button label="Delete" variant="danger" size="sm" />
+              </div>
+            </ui-card>
+          </app-doc-example>
+        </div>
+
+        <h3 id="card-api" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">API</h3>
+        <app-api-table caption="ui-card API" [rows]="api.card" />
+        <h4 class="mb-3 mt-6 font-extrabold">Types</h4>
+        <app-code-block language="ts" [code]="types.card" />
+
+        <h3 id="card-a11y" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Accessibility</h3>
+        <ul class="doc-list">
+          <li>The header is a native <code>button</code>: Enter and Space emit <code>headerClicked</code>.</li>
+          <li>Empty slots are not rendered, so screen readers do not find empty regions.</li>
+          <li>Projected media brings its own <code>alt</code> text; the card does not guess it.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================ Select -->
+      <section id="select" data-doc tabindex="-1" class="scroll-mt-44 outline-none lg:scroll-mt-24">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Select</h2>
+          <code class="-rotate-2 rounded-lg border-2 border-ui-border bg-ui-surface px-2 py-0.5 font-mono text-sm font-bold shadow-ui">&lt;ui-select&gt;</code>
+        </div>
+        <p class="mt-3 max-w-2xl text-lg text-ui-muted">
+          Picks one or several values from a list. By default it renders a native select, the most accessible option on
+          phones. With <code class="font-mono text-base">searchable</code> or <code class="font-mono text-base">multiple</code> it switches to a
+          custom dropdown with search, groups and chips.
+        </p>
+        <app-code-block class="mt-5" language="ts" [code]="imports.select" />
+
+        <h3 id="select-playground" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Playground</h3>
+        <div class="grid rounded-2xl border-2 border-ui-border bg-ui-surface shadow-[6px_6px_0_rgb(var(--ui-color-border))] lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div class="doc-stage flex min-h-[27rem] flex-col items-center gap-4 rounded-t-[14px] p-6 pt-10 sm:p-10 lg:rounded-l-[14px] lg:rounded-tr-none">
+            <ui-select
+              class="w-full max-w-sm"
+              label="Character"
+              placeholder="Pick a character"
+              hint="Grouped by species. Evil Morty is disabled."
+              [options]="characterOptions"
+              [(value)]="sValue"
+              [(values)]="sValues"
+              [multiple]="sMultiple()"
+              [searchable]="sSearchable()"
+              [clearable]="sClearable()"
+              [loading]="sLoading()"
+              [disabled]="sDisabled()"
+              [required]="sRequired()"
+              [error]="sError() ? 'Could not reach the Citadel.' : null"
+              [appearance]="sAppearance()"
+              [size]="sSize()"
+              [maxSelections]="sMultiple() ? 5 : null"
+              (selectionChange)="onPick($event)"
+              (selectionsChange)="onTeam($event)"
+              (searchChange)="onSearch($event)"
+            />
+            <code class="w-full max-w-sm break-words rounded-lg border-2 border-ui-border bg-ui-surface px-3 py-2 font-mono text-xs">
+              <span class="text-ui-muted">model:</span> {{ selectState() }}
+            </code>
+          </div>
+          <div class="space-y-4 border-t-2 border-ui-border p-4 lg:border-l-2 lg:border-t-0">
+            <div>
+              <code class="font-mono text-[13px] font-semibold">size</code>
+              <app-segmented class="mt-1.5" label="size" [options]="selectSizes" [(value)]="sSize" />
+            </div>
+            <div>
+              <code class="font-mono text-[13px] font-semibold">appearance</code>
+              <app-segmented class="mt-1.5" label="appearance" [options]="appearances" [(value)]="sAppearance" />
+            </div>
+            <div class="space-y-1 border-t-2 border-ui-border/10 pt-2">
+              <app-switch label="multiple" [(checked)]="sMultiple" />
+              <app-switch label="searchable" [(checked)]="sSearchable" />
+              <app-switch label="clearable" [(checked)]="sClearable" />
+              <app-switch label="required" [(checked)]="sRequired" />
+              <app-switch label="loading" [(checked)]="sLoading" />
+              <app-switch label="disabled" [(checked)]="sDisabled" />
+              <app-switch label="error" [(checked)]="sError" />
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+          <app-code-block [code]="selectCode()" />
+          <app-event-log [entries]="selectLog.entries()" />
+        </div>
+
+        <h3 id="select-examples" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Examples</h3>
+        <div class="grid gap-10">
+          <app-doc-example heading="Resource and status filter" description="The explorer pattern: changing the resource resets the status." [code]="snippets.SELECT_FILTER">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <ui-select label="Resource" [options]="resourceOptions" [(value)]="resource" (selectionChange)="onResourceChange()" />
+              <ui-select label="Status" placeholder="All statuses" [options]="statusOptions" [(value)]="status" clearable />
+            </div>
+          </app-doc-example>
+          <app-doc-example heading="States" description="Loading, disabled, error and helper text." [code]="snippets.SELECT_STATES">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <ui-select label="Loading" placeholder="Loading options…" [options]="statusOptions" loading />
+              <ui-select label="Disabled" placeholder="Not available" [options]="statusOptions" disabled />
+              <ui-select label="With error" placeholder="Choose a status" [options]="statusOptions" error="Could not load the options." />
+              <ui-select label="With hint" placeholder="Choose a status" [options]="statusOptions" hint="Only characters have a status." />
+            </div>
+          </app-doc-example>
+          <app-doc-example heading="Multiple selection" description="Chips, a limit of five and select all (it respects the search)." [code]="snippets.SELECT_MULTIPLE">
+            <div class="max-w-md">
+              <ui-select label="Build your team" placeholder="Pick up to 5 characters" [options]="characterOptions" [(values)]="team" [maxSelections]="5" multiple searchable clearable />
+            </div>
+          </app-doc-example>
+          <app-doc-example heading="Remote search" description="The parent answers searchChange; here a fake API replies in 600 ms." [code]="snippets.SELECT_REMOTE">
+            <div class="max-w-md">
+              <ui-select
+                label="Search the multiverse"
+                placeholder="Type to search…"
+                searchPlaceholder="Type a name…"
+                noResultsText="Type at least one letter"
+                [options]="remoteOptions()"
+                [loading]="remoteLoading()"
+                [(value)]="remoteValue"
+                (searchChange)="onRemoteSearch($event)"
+                searchable
+                remoteSearch
+                clearable
+              />
+            </div>
+          </app-doc-example>
+          <app-doc-example heading="Sizes" description="Each size matches the button of the same size." [code]="snippets.SELECT_SIZES">
+            <div class="grid gap-4 sm:grid-cols-3">
+              @for (size of selectSizes; track size) {
+                <div class="flex items-end gap-2">
+                  <ui-select class="min-w-0 flex-1" [label]="size" [size]="size" [options]="statusOptions" />
+                  <ui-button label="Go" [size]="size" />
+                </div>
+              }
+            </div>
+          </app-doc-example>
+        </div>
+
+        <h3 id="select-api" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">API</h3>
+        <app-api-table caption="ui-select API" [rows]="api.select" />
+        <h4 class="mb-3 mt-6 font-extrabold">Types</h4>
+        <app-code-block language="ts" [code]="types.select" />
+
+        <h3 id="select-a11y" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Accessibility</h3>
+        <ul class="doc-list">
+          <li>Default mode is a native <code>select</code> linked to its label, with the system picker on phones.</li>
+          <li>The custom dropdown follows the combobox + listbox pattern: <code>aria-expanded</code>, <code>aria-activedescendant</code> and <code>aria-multiselectable</code>.</li>
+          <li>Errors use <code>role="alert"</code>, <code>aria-invalid</code> and <code>aria-describedby</code>; required adds <code>aria-required</code>.</li>
+        </ul>
+        <div class="mt-5 overflow-hidden rounded-2xl border-2 border-ui-border bg-ui-surface">
+          <table class="w-full text-left text-sm">
+            <caption class="sr-only">Keyboard support of the custom dropdown</caption>
+            <thead class="border-b-2 border-ui-border bg-ui-background/60">
+              <tr>
+                <th scope="col" class="w-1/3 px-4 py-2.5 font-ui-label text-xs font-bold uppercase tracking-wider">Key</th>
+                <th scope="col" class="px-4 py-2.5 font-ui-label text-xs font-bold uppercase tracking-wider">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ui-border/15">
+              @for (row of selectKeys; track row.action) {
+                <tr>
+                  <td class="px-4 py-2.5 align-top">
+                    @for (key of row.keys; track key) {
+                      <kbd class="mb-1 mr-1 inline-block min-w-7 rounded-md border-2 border-b-4 border-ui-border bg-ui-surface px-1.5 text-center font-mono text-xs font-bold">{{ key }}</kbd>
+                    }
+                  </td>
+                  <td class="px-4 py-2.5 text-ui-muted">{{ row.action }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ Table -->
+      <section id="table" data-doc tabindex="-1" class="scroll-mt-44 outline-none lg:scroll-mt-24">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Table</h2>
+          <code class="-rotate-2 rounded-lg border-2 border-ui-border bg-ui-surface px-2 py-0.5 font-mono text-sm font-bold shadow-ui">&lt;ui-table&gt;</code>
+        </div>
+        <p class="mt-3 max-w-2xl text-lg text-ui-muted">
+          A generic table: it knows nothing about characters or episodes. It renders the columns it receives, shows the
+          loading, empty and error states, and emits the action of a row. The parent decides what view and delete mean.
+          On phones each row becomes a card.
+        </p>
+        <app-code-block class="mt-5" language="ts" [code]="imports.table" />
+
+        <h3 id="table-playground" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Playground</h3>
+        <div class="rounded-2xl border-2 border-ui-border bg-ui-surface shadow-[6px_6px_0_rgb(var(--ui-color-border))]">
+          <div class="doc-stage rounded-t-[14px] p-3 sm:p-6">
+            <ui-table
+              caption="Rick and Morty characters"
+              [columns]="tableColumns()"
+              [rows]="tState() === 'empty' ? emptyRows : tRows()"
+              [loading]="tState() === 'loading'"
+              [errorMessage]="tableError()"
+              [actions]="tableActions()"
+              [density]="tDensity()"
+              [maxHeight]="tScroll() ? '16rem' : null"
+              emptyMessage="No characters in this dimension."
+              (actionTriggered)="onTableAction($event)"
+              (retry)="onTableRetry()"
+              (sortChange)="onTableSort($event)"
+            >
+              <div uiTableFooter class="flex flex-wrap items-center justify-between gap-2 text-sm text-ui-muted">
+                <span>{{ tRows().length }} of 6 characters</span>
+                <ui-button label="Restore deleted" size="sm" variant="secondary" [disabled]="tRows().length === 6" (clicked)="restoreRows()" />
+              </div>
+            </ui-table>
+          </div>
+          <div class="grid gap-4 border-t-2 border-ui-border p-4 sm:grid-cols-2 lg:grid-cols-[auto_auto_minmax(0,1fr)]">
+            <div>
+              <code class="font-mono text-[13px] font-semibold">state</code>
+              <app-segmented class="mt-1.5" label="state" [options]="tableStates" [(value)]="tState" />
+            </div>
+            <div>
+              <code class="font-mono text-[13px] font-semibold">density</code>
+              <app-segmented class="mt-1.5" label="density" [options]="densities" [(value)]="tDensity" />
+            </div>
+            <div class="grid gap-x-6 sm:col-span-2 sm:grid-cols-2 lg:col-span-1">
+              <app-switch label="view action" [(checked)]="tView" />
+              <app-switch label="delete action" [(checked)]="tDelete" />
+              <app-switch label="sortable" [(checked)]="tSortable" />
+              <app-switch label="maxHeight" [(checked)]="tScroll" />
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_19rem]">
+          <app-code-block [code]="tableCode()" />
+          <app-event-log [entries]="tableLog.entries()" />
+        </div>
+
+        <h3 id="table-examples" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Examples</h3>
+        <div class="grid gap-10">
+          <div class="min-w-0">
+            <h4 class="text-base font-extrabold">Columns and actions</h4>
+            <p class="mb-3 mt-0.5 text-sm text-ui-muted">
+              Columns are plain objects typed with the row. <code class="font-mono">cell</code> reads nested values and
+              <code class="font-mono">type</code> renders badges or images. The parent interprets each action.
+            </p>
+            <app-code-block language="ts" [code]="snippets.TABLE_COLUMNS" />
+          </div>
+          <app-doc-example heading="Custom empty state" description="Project your own illustration or message with uiTableEmpty." [code]="snippets.TABLE_EMPTY">
+            <ui-table [columns]="tableColumns()" [rows]="emptyRows">
+              <div uiTableEmpty class="flex flex-col items-center py-4 text-center">
+                <span class="grid h-14 w-14 place-items-center rounded-full border-2 border-ui-border bg-ui-background text-ui-primary">
+                  <ng-container [ngTemplateOutlet]="portalIcon" />
+                </span>
+                <p class="mt-3 font-extrabold">This dimension is empty</p>
+                <p class="text-sm text-ui-muted">Try another filter or open a new portal.</p>
+              </div>
+            </ui-table>
+          </app-doc-example>
+        </div>
+
+        <h3 id="table-api" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">API</h3>
+        <app-api-table caption="ui-table API" [rows]="api.table" />
+        <h4 class="mb-3 mt-6 font-extrabold">Types</h4>
+        <app-code-block language="ts" [code]="types.table" />
+
+        <h3 id="table-a11y" data-sub tabindex="-1" class="mb-4 mt-12 scroll-mt-44 text-2xl font-extrabold outline-none lg:scroll-mt-24">Accessibility</h3>
+        <ul class="doc-list">
+          <li>Native <code>table</code> with a visually hidden <code>caption</code>.</li>
+          <li>Sortable headers are buttons and expose the order with <code>aria-sort</code>.</li>
+          <li>While loading the table sets <code>aria-busy</code>; the error state uses <code>role="alert"</code>.</li>
+          <li>Below the md breakpoint each row becomes a list item, so nothing scrolls sideways.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</div>
