@@ -1,0 +1,282 @@
+<label
+  [id]="labelId"
+  [attr.for]="isCustom() ? null : id"
+  class="mb-1.5 block text-sm font-medium text-ui-foreground"
+  (click)="onLabelClick()"
+>
+  {{ label() }}
+  @if (required()) {
+    <span class="text-ui-danger" aria-hidden="true">*</span>
+  }
+</label>
+
+<div class="relative">
+  @if (isCustom()) {
+    <!-- Custom mode: trigger -->
+    <div
+      [id]="id"
+      role="combobox"
+      [class]="controlClasses() + ' flex cursor-pointer items-center gap-1.5 overflow-hidden text-left'"
+      [attr.tabindex]="isInactive() ? -1 : 0"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-controls]="listId"
+      [attr.aria-labelledby]="labelId"
+      [attr.aria-disabled]="isInactive() || null"
+      [attr.aria-required]="required() || null"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="describedBy()"
+      [attr.aria-busy]="loading() || null"
+      (click)="onTriggerClick()"
+      (keydown)="onTriggerKeydown($event)"
+    >
+      @if (multiple()) {
+        @if (selectedOptions().length) {
+          @for (option of visibleChips(); track option.value) {
+            <span
+              class="inline-flex max-w-[10rem] shrink-0 items-center gap-1 rounded-full bg-ui-primary/15 py-0.5 pl-2.5 pr-1 text-xs font-medium text-ui-primary"
+            >
+              <span class="truncate">{{ option.label }}</span>
+              <button
+                type="button"
+                class="rounded-full p-0.5 transition-colors hover:bg-ui-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary"
+                [attr.aria-label]="clearLabel() + ': ' + option.label"
+                (click)="removeValue(option.value); $event.stopPropagation()"
+              >
+                <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22z"
+                  />
+                </svg>
+              </button>
+            </span>
+          }
+          @if (hiddenChipsCount()) {
+            <span class="shrink-0 rounded-full bg-ui-foreground/10 px-2 py-0.5 text-xs font-medium text-ui-muted">
+              +{{ hiddenChipsCount() }}
+            </span>
+          }
+        } @else {
+          <span class="truncate text-ui-muted">{{ placeholder() }}</span>
+        }
+      } @else {
+        <span class="min-w-0 flex-1 truncate" [class.text-ui-muted]="!selectedOption()">
+          {{ selectedOption()?.label ?? placeholder() }}
+        </span>
+      }
+    </div>
+
+    <!-- Custom mode: dropdown panel -->
+    @if (isOpen()) {
+      <div
+        class="absolute z-30 mt-1.5 w-full min-w-[16rem] overflow-hidden rounded-ui border border-ui-border bg-ui-surface shadow-xl shadow-black/40"
+        (keydown)="onPanelKeydown($event)"
+      >
+        @if (searchable()) {
+          <div class="border-b border-ui-border p-2">
+            <input
+              type="text"
+              [id]="searchId"
+              class="h-9 w-full rounded-ui border border-ui-border bg-ui-background px-3 text-sm text-ui-foreground placeholder:text-ui-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary"
+              [placeholder]="searchPlaceholder()"
+              [value]="query()"
+              [attr.aria-label]="searchPlaceholder()"
+              [attr.aria-controls]="listId"
+              [attr.aria-activedescendant]="activeOptionId()"
+              autocomplete="off"
+              (input)="onSearchInput($event)"
+            />
+          </div>
+        }
+
+        @if (multiple() && bulkCandidatesCount() && !loading()) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 border-b border-ui-border px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-ui-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ui-primary"
+            (click)="toggleAll()"
+          >
+            <span [class]="checkboxClasses(allSelected() || someSelected())" aria-hidden="true">
+              @if (allSelected()) {
+                <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              } @else if (someSelected()) {
+                <span class="h-0.5 w-2 rounded bg-current"></span>
+              }
+            </span>
+            <span class="flex-1">{{ selectAllLabel() }}</span>
+            <span class="font-mono text-xs text-ui-muted">
+              {{ values().length }}/{{ maxSelections() ?? options().length }}
+            </span>
+          </button>
+        }
+
+        <div
+          [id]="listId"
+          role="listbox"
+          class="max-h-64 overflow-y-auto py-1 focus-visible:outline-none"
+          [attr.tabindex]="searchable() ? null : -1"
+          [attr.aria-labelledby]="labelId"
+          [attr.aria-multiselectable]="multiple() || null"
+          [attr.aria-activedescendant]="searchable() ? null : activeOptionId()"
+        >
+          @if (loading()) {
+            <div class="flex items-center justify-center gap-2 px-3 py-6 text-sm text-ui-muted" role="status">
+              <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
+              </svg>
+              {{ loadingText() }}
+            </div>
+          } @else {
+            @for (group of groupedOptions(); track group.headerId) {
+              <div role="group" [attr.aria-labelledby]="group.name ? group.headerId : null">
+                @if (group.name) {
+                  <div
+                    [id]="group.headerId"
+                    class="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-ui-muted"
+                  >
+                    {{ group.name }}
+                  </div>
+                }
+                @for (item of group.items; track item.option.value) {
+                  <div
+                    [id]="optionId(item.index)"
+                    role="option"
+                    [attr.aria-selected]="isSelected(item.option)"
+                    [attr.aria-disabled]="isOptionDisabled(item.option) || null"
+                    [class]="optionClasses(item.index, item.option)"
+                    (click)="onOptionClick(item.option)"
+                    (mouseenter)="onOptionHover(item.index, item.option)"
+                  >
+                    @if (multiple()) {
+                      <span [class]="checkboxClasses(isSelected(item.option))" aria-hidden="true">
+                        @if (isSelected(item.option)) {
+                          <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                            <path
+                              fill-rule="evenodd"
+                              d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z"
+                              clip-rule="evenodd"
+                            />
+                          </svg>
+                        }
+                      </span>
+                    }
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate">{{ item.option.label }}</span>
+                      @if (item.option.description) {
+                        <span class="block truncate text-xs font-normal text-ui-muted">
+                          {{ item.option.description }}
+                        </span>
+                      }
+                    </span>
+                    @if (!multiple() && isSelected(item.option)) {
+                      <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path
+                          fill-rule="evenodd"
+                          d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z"
+                          clip-rule="evenodd"
+                        />
+                      </svg>
+                    }
+                  </div>
+                }
+              </div>
+            } @empty {
+              <div class="px-3 py-6 text-center text-sm text-ui-muted">{{ noResultsText() }}</div>
+            }
+          }
+        </div>
+      </div>
+    }
+  } @else {
+    <!-- Native mode -->
+    <select
+      [id]="id"
+      [class]="controlClasses()"
+      [disabled]="isInactive()"
+      [required]="required()"
+      [attr.aria-busy]="loading() || null"
+      [attr.aria-invalid]="error() ? true : null"
+      [attr.aria-describedby]="describedBy()"
+      (change)="onNativeChange($event)"
+    >
+      <option value="" disabled [selected]="value() === null">{{ placeholder() }}</option>
+      @for (group of groupedOptions(); track group.headerId) {
+        @if (group.name) {
+          <optgroup [label]="group.name">
+            @for (item of group.items; track item.option.value) {
+              <option
+                [value]="item.option.value"
+                [disabled]="!!item.option.disabled"
+                [selected]="item.option.value === value()"
+              >
+                {{ item.option.label }}
+              </option>
+            }
+          </optgroup>
+        } @else {
+          @for (item of group.items; track item.option.value) {
+            <option
+              [value]="item.option.value"
+              [disabled]="!!item.option.disabled"
+              [selected]="item.option.value === value()"
+            >
+              {{ item.option.label }}
+            </option>
+          }
+        }
+      }
+    </select>
+  }
+
+  <!-- Trailing icons: clear button + chevron / spinner -->
+  <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center gap-1.5 text-ui-muted">
+    @if (showClear()) {
+      <button
+        type="button"
+        class="pointer-events-auto rounded-full p-0.5 transition-colors hover:bg-ui-foreground/10 hover:text-ui-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary"
+        [attr.aria-label]="clearLabel()"
+        (click)="clear(); $event.stopPropagation()"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path
+            d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22z"
+          />
+        </svg>
+      </button>
+    }
+
+    @if (loading() && !isOpen()) {
+      <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4z" />
+      </svg>
+    } @else {
+      <svg
+        class="h-4 w-4 transition-transform"
+        [class.rotate-180]="isOpen()"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    }
+  </div>
+</div>
+
+@if (error(); as error) {
+  <p [id]="errorId" class="mt-1.5 text-sm text-ui-danger" role="alert">{{ error }}</p>
+}
+@if (hint(); as hint) {
+  <p [id]="hintId" class="mt-1.5 text-xs text-ui-muted">{{ hint }}</p>
+}

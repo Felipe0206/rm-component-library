@@ -4,6 +4,9 @@
 
 /* Rick & Morty theme: overrides the ui-lib default tokens */
 :root {
+  /* Native controls (select dropdowns, scrollbars) render in dark mode */
+  color-scheme: dark;
+
   --ui-color-primary: 151 206 76;
   --ui-color-on-primary: 11 16 32;
   --ui-color-secondary: 0 181 204;
