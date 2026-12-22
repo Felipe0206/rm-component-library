@@ -1,0 +1,221 @@
+<div class="overflow-hidden rounded-ui border border-ui-border bg-ui-surface text-ui-foreground">
+  @if (errorMessage(); as error) {
+    <!-- Error state -->
+    <div class="flex flex-col items-center gap-4 px-6 py-14 text-center" role="alert">
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-ui-danger/15 text-ui-danger">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        </svg>
+      </span>
+      <p class="max-w-md text-sm text-ui-muted">{{ error }}</p>
+      @if (showRetry()) {
+        <ui-button [label]="retryLabel()" size="sm" (clicked)="retry.emit()" />
+      }
+    </div>
+  } @else if (isEmpty()) {
+    <!-- Empty state: custom slot or default message -->
+    <div class="peer px-6 py-14 empty:hidden">
+      <ng-content select="[uiTableEmpty]" />
+    </div>
+    <div class="hidden flex-col items-center gap-3 px-6 py-14 text-center peer-empty:flex">
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-ui-foreground/10 text-ui-muted">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" />
+        </svg>
+      </span>
+      <p class="text-sm text-ui-muted">{{ emptyMessage() }}</p>
+    </div>
+  } @else {
+    <!-- Desktop: table -->
+    <div
+      class="hidden overflow-x-auto md:block"
+      [class.overflow-y-auto]="!!maxHeight()"
+      [style.max-height]="maxHeight()"
+    >
+      <table class="w-full border-collapse text-left text-sm" [attr.aria-busy]="loading() || null">
+        @if (caption(); as caption) {
+          <caption class="sr-only">{{ caption }}</caption>
+        }
+        <thead class="sticky top-0 z-10 bg-ui-surface">
+          <tr class="border-b border-ui-border">
+            @for (column of columns(); track column.key) {
+              <th
+                scope="col"
+                [class]="cellPadding() + ' ' + alignClass(column) + ' text-xs font-semibold uppercase tracking-wider text-ui-muted'"
+                [style.width]="column.width ?? null"
+                [attr.aria-sort]="ariaSort(column)"
+              >
+                @if (column.sortable) {
+                  <button
+                    type="button"
+                    [class]="'inline-flex w-full items-center gap-1 uppercase transition-colors hover:text-ui-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-primary rounded ' + alignFlexClass(column)"
+                    (click)="toggleSort(column)"
+                  >
+                    {{ column.header }}
+                    <svg
+                      class="h-3.5 w-3.5 shrink-0 transition-transform"
+                      [class.opacity-30]="!sortDirection(column)"
+                      [class.text-ui-primary]="!!sortDirection(column)"
+                      [class.rotate-180]="sortDirection(column) === 'desc'"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .55.24l3.25 3.5a.75.75 0 1 1-1.1 1.02L10 4.85 7.3 7.76a.75.75 0 0 1-1.1-1.02l3.25-3.5A.75.75 0 0 1 10 3z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                } @else {
+                  {{ column.header }}
+                }
+              </th>
+            }
+            @if (hasActions()) {
+              <th scope="col" [class]="cellPadding() + ' text-right text-xs font-semibold uppercase tracking-wider text-ui-muted'">
+                {{ actionsHeader() }}
+              </th>
+            }
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (loading()) {
+            @for (rowIndex of skeletonIndexes(); track rowIndex) {
+              <tr class="border-b border-ui-border/60 last:border-0">
+                @for (column of columns(); track column.key; let columnIndex = $index) {
+                  <td [class]="cellPadding()">
+                    @if (column.type === 'image') {
+                      <div class="h-10 w-10 animate-pulse rounded-full bg-ui-foreground/10"></div>
+                    } @else {
+                      <div
+                        class="h-4 animate-pulse rounded bg-ui-foreground/10"
+                        [style.width]="skeletonWidth(rowIndex, columnIndex)"
+                      ></div>
+                    }
+                  </td>
+                }
+                @if (hasActions()) {
+                  <td [class]="cellPadding()">
+                    <div class="ml-auto h-8 w-32 animate-pulse rounded-ui bg-ui-foreground/10"></div>
+                  </td>
+                }
+              </tr>
+            }
+          } @else {
+            @for (row of sortedRows(); track trackRow(row, $index)) {
+              <tr class="border-b border-ui-border/60 transition-colors last:border-0 hover:bg-ui-foreground/5">
+                @for (column of columns(); track column.key) {
+                  <td [class]="cellPadding() + ' ' + alignClass(column)">
+                    @switch (column.type) {
+                      @case ('image') {
+                        @if (cellValue(row, column) !== '—') {
+                          <img
+                            class="inline-block h-10 w-10 rounded-full object-cover ring-2 ring-ui-border"
+                            [src]="cellValue(row, column)"
+                            [alt]="imageAlt(row, column)"
+                            loading="lazy"
+                          />
+                        } @else {
+                          <span class="inline-block h-10 w-10 rounded-full bg-ui-foreground/10"></span>
+                        }
+                      }
+                      @case ('badge') {
+                        <span [class]="badgeClasses(row, column)">{{ cellValue(row, column) }}</span>
+                      }
+                      @default {
+                        {{ cellValue(row, column) }}
+                      }
+                    }
+                  </td>
+                }
+                @if (hasActions()) {
+                  <td [class]="cellPadding() + ' text-right'">
+                    <div class="inline-flex gap-2">
+                      @for (action of actions(); track action) {
+                        <ui-button
+                          size="sm"
+                          [label]="labels()[action]"
+                          [variant]="actionVariant(action)"
+                          (clicked)="emitAction(action, row)"
+                        />
+                      }
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile: one card per row -->
+    <ul class="divide-y divide-ui-border/60 md:hidden" [attr.aria-busy]="loading() || null">
+      @if (loading()) {
+        @for (rowIndex of skeletonIndexes(); track rowIndex) {
+          <li class="space-y-3 p-4">
+            @for (column of columns(); track column.key; let columnIndex = $index) {
+              <div class="flex items-center justify-between gap-4">
+                <div class="h-3 w-16 animate-pulse rounded bg-ui-foreground/10"></div>
+                <div
+                  class="h-4 animate-pulse rounded bg-ui-foreground/10"
+                  [style.width]="skeletonWidth(rowIndex, columnIndex)"
+                  style="max-width: 50%"
+                ></div>
+              </div>
+            }
+          </li>
+        }
+      } @else {
+        @for (row of sortedRows(); track trackRow(row, $index)) {
+          <li class="p-4">
+            <dl class="space-y-2 text-sm">
+              @for (column of columns(); track column.key) {
+                <div class="flex items-center justify-between gap-4">
+                  <dt class="text-xs font-semibold uppercase tracking-wider text-ui-muted">{{ column.header }}</dt>
+                  <dd class="min-w-0 truncate text-right">
+                    @switch (column.type) {
+                      @case ('image') {
+                        @if (cellValue(row, column) !== '—') {
+                          <img
+                            class="inline-block h-12 w-12 rounded-full object-cover ring-2 ring-ui-border"
+                            [src]="cellValue(row, column)"
+                            [alt]="imageAlt(row, column)"
+                            loading="lazy"
+                          />
+                        } @else {
+                          —
+                        }
+                      }
+                      @case ('badge') {
+                        <span [class]="badgeClasses(row, column)">{{ cellValue(row, column) }}</span>
+                      }
+                      @default {
+                        {{ cellValue(row, column) }}
+                      }
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+            @if (hasActions()) {
+              <div class="mt-4 flex justify-end gap-2">
+                @for (action of actions(); track action) {
+                  <ui-button
+                    size="sm"
+                    [label]="labels()[action]"
+                    [variant]="actionVariant(action)"
+                    (clicked)="emitAction(action, row)"
+                  />
+                }
+              </div>
+            }
+          </li>
+        }
+      }
+    </ul>
+  }
+
+  <div class="border-t border-ui-border px-4 py-3 empty:hidden">
+    <ng-content select="[uiTableFooter]" />
+  </div>
+</div>

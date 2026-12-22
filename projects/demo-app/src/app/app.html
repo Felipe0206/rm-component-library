@@ -261,6 +261,40 @@
       <span class="font-mono font-bold text-ui-accent">{{ lastSelection()?.label ?? '—' }}</span>
     </div>
   </dl>
+
+  <h1 class="mb-6 mt-16 text-3xl font-bold text-ui-primary">ui-table</h1>
+
+  <div class="mb-4 flex flex-wrap items-center gap-2">
+    <span class="mr-2 text-sm text-ui-muted">State:</span>
+    <ui-button label="Data" size="sm" [variant]="tableState() === 'data' ? 'primary' : 'secondary'" (clicked)="tableState.set('data')" />
+    <ui-button label="Loading" size="sm" [variant]="tableState() === 'loading' ? 'primary' : 'secondary'" (clicked)="tableState.set('loading')" />
+    <ui-button label="Empty" size="sm" [variant]="tableState() === 'empty' ? 'primary' : 'secondary'" (clicked)="tableState.set('empty')" />
+    <ui-button label="Error" size="sm" [variant]="tableState() === 'error' ? 'primary' : 'secondary'" (clicked)="tableState.set('error')" />
+    <span class="ml-4 mr-2 text-sm text-ui-muted">Density:</span>
+    <ui-button label="Comfortable" size="sm" [variant]="tableDensity() === 'comfortable' ? 'primary' : 'secondary'" (clicked)="tableDensity.set('comfortable')" />
+    <ui-button label="Compact" size="sm" [variant]="tableDensity() === 'compact' ? 'primary' : 'secondary'" (clicked)="tableDensity.set('compact')" />
+  </div>
+
+  <ui-table
+    caption="Rick and Morty characters"
+    [columns]="tableColumns"
+    [rows]="tableState() === 'empty' ? [] : tableRows()"
+    [loading]="tableState() === 'loading'"
+    [errorMessage]="tableState() === 'error' ? 'The portal gun misfired: could not reach the Rick and Morty API.' : null"
+    [density]="tableDensity()"
+    emptyMessage="No characters in this dimension."
+    (actionTriggered)="onTableAction($event)"
+    (retry)="tableState.set('data')"
+  >
+    <div uiTableFooter class="flex items-center justify-between text-sm text-ui-muted">
+      <span>{{ tableRows().length }} characters</span>
+      <ui-button label="Restore deleted" size="sm" variant="secondary" (clicked)="resetTableRows()" />
+    </div>
+  </ui-table>
+
+  <p class="mt-4 text-ui-muted">
+    Last actionTriggered: <span class="font-mono font-bold text-ui-accent">{{ lastAction() }}</span>
+  </p>
 </main>
 
 <router-outlet />

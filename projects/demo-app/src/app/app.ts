@@ -1,6 +1,48 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ButtonComponent, CardComponent, SelectComponent, SelectOption } from 'ui-lib';
+import {
+  ButtonComponent,
+  CardComponent,
+  SelectComponent,
+  SelectOption,
+  TableAction,
+  TableColumn,
+  TableComponent,
+} from 'ui-lib';
+
+/** Showcase row shape (the real models arrive with the explorer). */
+interface ShowcaseCharacter {
+  id: number;
+  name: string;
+  status: 'Alive' | 'Dead' | 'unknown';
+  species: string;
+  image: string;
+  origin: { name: string };
+}
+
+const showcaseCharacter = (
+  id: number,
+  name: string,
+  status: ShowcaseCharacter['status'],
+  species: string,
+  origin: string,
+): ShowcaseCharacter => ({
+  id,
+  name,
+  status,
+  species,
+  image: `https://rickandmortyapi.com/api/character/avatar/${id}.jpeg`,
+  origin: { name: origin },
+});
+
+const SHOWCASE_ROWS: ShowcaseCharacter[] = [
+  showcaseCharacter(1, 'Rick Sanchez', 'Alive', 'Human', 'Earth (C-137)'),
+  showcaseCharacter(2, 'Morty Smith', 'Alive', 'Human', 'unknown'),
+  showcaseCharacter(3, 'Summer Smith', 'Alive', 'Human', 'Earth (Replacement Dimension)'),
+  showcaseCharacter(8, 'Adjudicator Rick', 'Dead', 'Human', 'unknown'),
+  showcaseCharacter(15, 'Alien Rick', 'unknown', 'Alien', 'unknown'),
+  showcaseCharacter(47, 'Birdperson', 'Dead', 'Alien', 'Bird World'),
+];
 
 /** Showcase data: [name, species, origin, disabled?] */
 const CHARACTERS: [string, string, string, boolean?][] = [
@@ -22,7 +64,7 @@ const CHARACTERS: [string, string, string, boolean?][] = [
 ];
 
 @Component({
-  imports: [RouterOutlet, ButtonComponent, CardComponent, SelectComponent],
+  imports: [RouterOutlet, ButtonComponent, CardComponent, SelectComponent, TableComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -64,6 +106,36 @@ export class App {
   protected readonly remoteLoading = signal(false);
   protected readonly remoteValue = signal<string | null>(null);
   private remoteTimer: ReturnType<typeof setTimeout> | undefined;
+
+  protected readonly tableColumns: TableColumn<ShowcaseCharacter>[] = [
+    { key: 'image', header: 'Avatar', type: 'image', width: '5rem', imageAlt: (row) => row.name },
+    { key: 'name', header: 'Name', sortable: true },
+    {
+      key: 'status',
+      header: 'Status',
+      type: 'badge',
+      sortable: true,
+      badgeTone: (row) => (row.status === 'Alive' ? 'success' : row.status === 'Dead' ? 'danger' : 'neutral'),
+    },
+    { key: 'species', header: 'Species', sortable: true },
+    { key: 'origin', header: 'Origin', cell: (row) => row.origin.name },
+  ];
+
+  protected readonly tableState = signal<'data' | 'loading' | 'empty' | 'error'>('data');
+  protected readonly tableDensity = signal<'comfortable' | 'compact'>('comfortable');
+  protected readonly tableRows = signal<ShowcaseCharacter[]>(SHOWCASE_ROWS);
+  protected readonly lastAction = signal<string>('—');
+
+  protected onTableAction(event: TableAction<ShowcaseCharacter>): void {
+    this.lastAction.set(`${event.action} → ${event.row.name} (id ${event.row.id})`);
+    if (event.action === 'delete') {
+      this.tableRows.update((rows) => rows.filter((row) => row.id !== event.row.id));
+    }
+  }
+
+  protected resetTableRows(): void {
+    this.tableRows.set(SHOWCASE_ROWS);
+  }
 
   protected onHeaderClicked(): void {
     this.headerClicks.update((count) => count + 1);
