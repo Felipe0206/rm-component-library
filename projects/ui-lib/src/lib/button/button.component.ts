@@ -13,6 +13,9 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'ghos
 /** Size of the button. */
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+/** Native type of the inner `<button>`. */
+export type ButtonType = 'button' | 'submit' | 'reset';
+
 /** Raised variants share shadow and movement, both driven by theme tokens. */
 const RAISED =
   'shadow-ui hover:-translate-x-ui-hover hover:-translate-y-ui-hover hover:shadow-ui-hover ' +
@@ -57,6 +60,7 @@ const BASE_CLASSES =
  * @example
  * <ui-button label="Save" variant="primary" size="md" (clicked)="save()" />
  * <ui-button label="Delete" variant="danger" [loading]="isDeleting()" />
+ * <ui-button label="Save" type="submit" />
  *
  * Icon slot: project an element with the `uiButtonIcon` attribute. With `iconOnly`
  * the label is kept for screen readers and shown as a tooltip.
@@ -79,6 +83,12 @@ export class ButtonComponent {
 
   /** Button size. Defaults to `'md'`. */
   readonly size = input<ButtonSize>('md');
+
+  /**
+   * Native type of the button. Defaults to `'button'` so it never submits a form by accident;
+   * use `'submit'` inside a `<form>` to send it with a click or with Enter.
+   */
+  readonly type = input<ButtonType>('button');
 
   /** Blocks interaction. Accepts the bare attribute: `<ui-button disabled />`. */
   readonly disabled = input(false, { transform: booleanAttribute });

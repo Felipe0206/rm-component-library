@@ -1,5 +1,5 @@
 <button
-  type="button"
+  [type]="type()"
   [class]="classes()"
   [disabled]="isInactive()"
   [attr.aria-busy]="loading() || null"
