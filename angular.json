@@ -65,7 +65,7 @@
               }
             ],
             "styles": [
-              "projects/ui-lib/styles/theme.css",
+              "dist/ui-lib/styles/theme.css",
               "projects/demo-app/src/styles.css"
             ]
           },

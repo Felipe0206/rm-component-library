@@ -30,7 +30,7 @@ La librería tiene cuatro componentes: `ui-button`, `ui-card`, `ui-select` y `ui
 Requisitos: **Node.js 22.22 o 24.15 en adelante** (lo que pide Angular 22; desarrollado con Node 24) y npm.
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/Felipe0206/rm-component-library.git
 cd rm-component-library
 npm install
 
@@ -45,7 +45,7 @@ La demo queda en `http://localhost:4200/`.
 
 > Si no tienes el Angular CLI instalado de forma global, usa `npx ng` en lugar de `ng`.
 
-El paso 1 es necesario porque la demo importa `ui-lib` igual que lo haría una app que la instala desde npm: el path `ui-lib` del `tsconfig.json` apunta a `dist/ui-lib`, no al código fuente. Así se comprueba que la demo solo usa lo que exporta la API pública.
+El paso 1 es necesario porque la demo usa `ui-lib` igual que lo haría una app que la instala desde npm: los imports, el tema y el preset de Tailwind salen de `dist/ui-lib`, no del código fuente. Así se comprueba que la demo solo usa lo que exporta la API pública.
 
 ### Otros comandos
 
@@ -129,20 +129,27 @@ import { ButtonComponent, CardComponent, SelectComponent, TableComponent } from 
 export class MyPage {}
 ```
 
-2. Agrega el preset de Tailwind y la carpeta de la librería en `content`, para que se generen sus clases:
+2. Agrega el preset de Tailwind y la librería compilada en `content`, para que Tailwind genere las clases que usan sus plantillas. En este workspace la librería está en `dist/ui-lib`; en otro proyecto sería `node_modules/ui-lib`.
 
 ```js
 // tailwind.config.js
 module.exports = {
-  presets: [require('./projects/ui-lib/tailwind-preset.cjs')],
+  presets: [require('./dist/ui-lib/tailwind-preset.cjs')],
   content: [
     './projects/demo-app/src/**/*.{html,ts}',
-    './projects/ui-lib/src/**/*.{html,ts}',
+    './dist/ui-lib/**/*.mjs', // compiled templates of the library
   ],
 };
 ```
 
-3. Define los tokens del tema en tus estilos globales (ver [Theming](#theming)).
+3. Carga el tema por defecto en `angular.json` (o define tus propios tokens, ver [Theming](#theming)):
+
+```json
+"styles": [
+  "dist/ui-lib/styles/theme.css",
+  "src/styles.css"
+]
+```
 
 Todos los inputs booleanos aceptan el atributo solo: `<ui-button disabled />` equivale a `[disabled]="true"`.
 
@@ -385,7 +392,7 @@ La página principal es un explorador de la Rick and Morty API.
 
 - **Select de recurso:** Characters (preseleccionado), Episodes o Locations. Al cambiarlo se pide el endpoint correspondiente y el filtro de status vuelve a su estado inicial.
 - **Filtro de status:** Alive, Dead o Unknown. Al cambiarlo se hace una nueva petición con el parámetro `status`. También hay búsqueda por nombre, filtro de género (personajes) y de temporada (episodios).
-- **ui-table:** muestra skeleton mientras carga, un estado vacío ilustrado cuando no hay resultados y un mensaje de error con botón para reintentar si la petición falla. Se puede alternar entre vista de tabla y de tarjetas.
+- **ui-table:** muestra skeleton mientras carga, un estado vacío ilustrado cuando no hay resultados y un mensaje de error con botón para reintentar si la petición falla. Es la vista inicial; también se puede cambiar a una vista de tarjetas.
 - **Ver detalle:** abre un modal con `ui-card` y todos los campos del registro. El contenido cambia según el tipo de recurso y se proyecta con `ng-content`. Se cierra con la X, con "Close", con `Esc` o haciendo clic fuera.
 - **Eliminar:** pide confirmación en un modal. La eliminación es local (dura la sesión) y se puede deshacer desde el aviso que aparece.
 - **Portada:** un carrusel de personajes destacados que cambia solo, con pausa y selección manual.
@@ -397,7 +404,7 @@ Es responsive (probada a 375 px), tiene modo claro y oscuro, y respeta `prefers-
 
 ## Decisiones de diseño
 
-**La demo consume la librería compilada.** El path `ui-lib` apunta a `dist/ui-lib`. Es un paso más al arrancar, pero garantiza que la demo use la librería como lo haría cualquier otro proyecto, solo a través de `public-api.ts`.
+**La demo consume la librería compilada.** El path `ui-lib` apunta a `dist/ui-lib`, y de ahí salen también el tema (`styles/theme.css`) y el preset de Tailwind. Es un paso más al arrancar, pero garantiza que la demo use la librería como lo haría cualquier otro proyecto: solo a través de `public-api.ts` y de los archivos que trae el paquete.
 
 **Estado en un servicio con signals.** `ResourceStore` guarda la consulta actual (recurso, página, filtros) en una signal. Esa signal se convierte en observable con `toObservable` y pasa por `switchMap`: si el usuario cambia de filtro antes de que llegue la respuesta anterior, esa petición se cancela y no pisa los datos nuevos. El resto (`items`, `characters`, `hasFilters`…) son `computed`.
 

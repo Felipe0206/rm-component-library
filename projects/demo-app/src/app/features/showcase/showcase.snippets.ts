@@ -16,10 +16,10 @@ export class ExplorerPage {}`;
 
 export const TAILWIND = `// tailwind.config.js
 module.exports = {
-  presets: [require('./projects/ui-lib/tailwind-preset.cjs')],
+  presets: [require('./dist/ui-lib/tailwind-preset.cjs')],
   content: [
     './projects/demo-app/src/**/*.{html,ts}',
-    './projects/ui-lib/src/**/*.{html,ts}',
+    './dist/ui-lib/**/*.mjs', // compiled templates of the library
   ],
 };`;
 
