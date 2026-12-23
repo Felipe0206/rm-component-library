@@ -3,10 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "start": "ng build ui-lib && ng serve demo-app",
+    "build": "ng build ui-lib && ng build demo-app",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test ui-lib --watch=false && ng test demo-app --watch=false"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

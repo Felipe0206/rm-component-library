@@ -33,27 +33,36 @@ Requisitos: **Node.js 22.22 o 24.15 en adelante** (lo que pide Angular 22; desar
 git clone https://github.com/Felipe0206/rm-component-library.git
 cd rm-component-library
 npm install
-
-# 1. Compilar la librería (la demo la consume desde dist/ui-lib)
-ng build ui-lib
-
-# 2. Levantar la demo
-ng serve demo-app
+npm start
 ```
 
 La demo queda en `http://localhost:4200/`.
 
-> Si no tienes el Angular CLI instalado de forma global, usa `npx ng` en lugar de `ng`.
+`npm start` hace dos cosas: compila la librería (`ng build ui-lib`) y levanta la demo (`ng serve demo-app`). La librería se compila primero porque la demo la usa igual que lo haría una app que la instala desde npm: los imports, el tema y el preset de Tailwind salen de `dist/ui-lib`, no del código fuente. Así se comprueba que la demo solo usa lo que exporta la API pública.
 
-El paso 1 es necesario porque la demo usa `ui-lib` igual que lo haría una app que la instala desde npm: los imports, el tema y el preset de Tailwind salen de `dist/ui-lib`, no del código fuente. Así se comprueba que la demo solo usa lo que exporta la API pública.
+Los mismos pasos por separado, con el Angular CLI (`npx ng` si no está instalado de forma global):
+
+```bash
+ng build ui-lib
+ng serve demo-app
+```
 
 ### Otros comandos
 
 | Comando | Qué hace |
 |---|---|
-| `ng build ui-lib --watch` | Recompila la librería en cada cambio (útil con `ng serve demo-app` en otra terminal). |
-| `ng build demo-app` | Build de producción de la demo en `dist/demo-app`. |
-| `ng test demo-app` | Ejecuta las pruebas unitarias con Vitest. |
+| `npm run build` | Build de producción de la librería y de la demo (`dist/ui-lib` y `dist/demo-app`). |
+| `npm test` | Pruebas unitarias de la librería y de la demo (Vitest). |
+| `ng test ui-lib` | Solo las pruebas de los cuatro componentes, en modo watch. |
+
+### Si vas a modificar la librería
+
+`npm start` compila la librería una sola vez. Para que los cambios en `projects/ui-lib` se vean al momento, usa dos terminales:
+
+```bash
+ng build ui-lib --watch   # terminal 1: recompila la librería en cada cambio
+ng serve demo-app         # terminal 2: la demo se recarga sola
+```
 
 ---
 
