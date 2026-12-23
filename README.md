@@ -4,6 +4,8 @@ Librería de componentes Angular (`ui-lib`) y una app demo (`demo-app`) que la u
 
 La librería tiene cuatro componentes: `ui-button`, `ui-card`, `ui-select` y `ui-table`. Todos son standalone, usan `ChangeDetectionStrategy.OnPush`, la Signals API (`input()`, `output()`, `model()`) y Tailwind CSS v3. No depende de ninguna librería de componentes externa.
 
+**Demo en vivo:** https://rm-component-library.vercel.app
+
 **Stack:** Angular 22 · TypeScript 6 (strict) · Tailwind CSS 3.4 · RxJS · Vitest
 
 ---
