@@ -179,7 +179,7 @@ export class ShowcasePage {
   protected readonly steps = [
     {
       title: 'Build and run',
-      text: 'The demo reads the compiled library from dist/ui-lib, exactly like an app that installs it from npm.',
+      text: 'npm start builds the library first: the demo reads it from dist/ui-lib, exactly like an app that installs it from npm.',
       language: 'bash' as const,
       code: SNIPPETS.INSTALL,
     },

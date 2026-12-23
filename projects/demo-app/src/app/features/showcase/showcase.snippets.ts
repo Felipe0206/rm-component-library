@@ -1,10 +1,9 @@
 /* Code of the static examples shown in the docs. */
 
-export const INSTALL = `# Build the library (the demo consumes dist/ui-lib)
-ng build ui-lib
+export const INSTALL = `npm install
 
-# Run the demo
-ng serve demo-app`;
+# Builds ui-lib into dist/ui-lib, then serves the demo
+npm start`;
 
 export const IMPORT = `import { ButtonComponent, CardComponent, SelectComponent, TableComponent } from 'ui-lib';
 
